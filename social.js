@@ -1118,13 +1118,19 @@ function whySeeingFromMenu() {
 }
 
 function muteNodeFromMenu(username) {
-    if (!username || typeof db === 'undefined' || !currentUser) { closeNeuralMenu(); return; }
-
-    db.collection('muted_users').doc(`${currentUser}_${username}`).set({
-        mutedBy: currentUser, mutedUser: username,
-        timestamp: firebase.firestore.FieldValue.serverTimestamp()
-    }).then(() => alert(`You won't see posts from ${username} anymore.`)).catch(() => {});
     closeNeuralMenu();
+    if (!username || username === currentUser || typeof db === 'undefined' || !currentUser) return;
+    // Same list the profile page keeps (users/{me}.mutedPostUsers). This is the list the feed really reads,
+    // so the post disappears at once (before, only an unused collection was written and nothing was hidden).
+    let list = [];
+    try { list = JSON.parse(localStorage.getItem('nx_muted_posts_' + currentUser) || '[]'); } catch (e) {}
+    if (list.indexOf(username) === -1) list.push(username);
+    try { localStorage.setItem('nx_muted_posts_' + currentUser, JSON.stringify(list)); } catch (e) {}
+    nxMutedRefresh();
+    nxScheduleRender();
+    db.collection('users').doc(currentUser).set({ mutedPostUsers: firebase.firestore.FieldValue.arrayUnion(username) }, { merge: true })
+        .then(function () { nxToast('Muted @' + username + '. You will not see their posts.'); })
+        .catch(function () { nxToast('Muted on this device only'); });
 }
 
 function reportFromMenu(postId) {
@@ -1821,7 +1827,7 @@ function sendLiveReaction() {
             case 'spSearchOff': spaceSearch(false); break;
             case 'more': spAll = !spAll; renderSpaces(); break;
             case 'invite': invite(); break;
-            case 'ovl': { var ou = el.getAttribute('data-url'); close(function () { if (typeof window.openPageOverlay === 'function') window.openPageOverlay(ou); }); break; }
+            case 'ovl': { var ou = el.getAttribute('data-url'); if (ou === 'settings.html' && typeof NexusSettings !== 'undefined') { close(function () { NexusSettings.open(); }); break; } close(function () { if (typeof window.openPageOverlay === 'function') window.openPageOverlay(ou); }); break; }
             case 'report': reportSheet(); break;
             case 'sheetClose': closeSheet(); break;
             case 'sendReport': sendReport(); break;
@@ -2582,3 +2588,226 @@ function nxMountSwitcher() {
     }
     nxPaintSwitcher();
 }
+
+/* ============================================================
+   SETTINGS & PRIVACY — overlay (grouped cards)
+   Opens on top of the page (no reload) from the drawer row "Settings & privacy".
+   Everything in here is wired to real data:
+     Personal details   → the existing Edit profile screen
+     Account privacy    → users/{me}.isPrivate  (+ authorPrivate on my posts, same rule as the profile page)
+     Muted accounts     → users/{me}.mutedPostUsers / mutedStatusUsers  (same lists the profile page keeps)
+     Content preferences→ Tune your feed + hidden posts
+     Data saver         → nx_data_saver (smaller photos)
+   ============================================================ */
+const NexusSettings = (function () {
+    var ICONS = {"user": "<path d=\"M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0\"/><path d=\"M9 10a3 3 0 1 0 6 0a3 3 0 1 0 -6 0\"/><path d=\"M6.168 18.849a4 4 0 0 1 3.832 -2.849h4a4 4 0 0 1 3.834 2.855\"/>", "lock": "<path d=\"M5 13a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-6\"/><path d=\"M11 16a1 1 0 1 0 2 0a1 1 0 0 0 -2 0\"/><path d=\"M8 11v-4a4 4 0 1 1 8 0v4\"/>", "muted": "<path d=\"M9.346 5.353c.21 -.129 .428 -.246 .654 -.353a2 2 0 1 1 4 0a7 7 0 0 1 4 6v3m-1 3h-13a4 4 0 0 0 2 -3v-3a6.996 6.996 0 0 1 1.273 -3.707\"/><path d=\"M9 17v1a3 3 0 0 0 6 0v-1\"/><path d=\"M3 3l18 18\"/>", "sliders": "<path d=\"M12 6a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\"/><path d=\"M4 6l8 0\"/><path d=\"M16 6l4 0\"/><path d=\"M6 12a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\"/><path d=\"M4 12l2 0\"/><path d=\"M10 12l10 0\"/><path d=\"M15 18a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\"/><path d=\"M4 18l11 0\"/><path d=\"M19 18l1 0\"/>", "saver": "<path d=\"M4 6a8 3 0 1 0 16 0a8 3 0 1 0 -16 0\"/><path d=\"M4 6v6a8 3 0 0 0 16 0v-6\"/><path d=\"M4 12v6a8 3 0 0 0 16 0v-6\"/>", "eyeoff": "<path d=\"M10.585 10.587a2 2 0 0 0 2.829 2.828\"/><path d=\"M16.681 16.673a8.717 8.717 0 0 1 -4.681 1.327c-3.6 0 -6.6 -2 -9 -6c1.272 -2.12 2.712 -3.678 4.32 -4.674m2.86 -1.146a9.055 9.055 0 0 1 1.82 -.18c3.6 0 6.6 2 9 6c-.666 1.11 -1.379 2.067 -2.138 2.87\"/><path d=\"M3 3l18 18\"/>", "logout": "<path d=\"M14 8v-2a2 2 0 0 0 -2 -2h-7a2 2 0 0 0 -2 2v12a2 2 0 0 0 2 2h7a2 2 0 0 0 2 -2v-2\"/><path d=\"M9 12h12l-3 -3\"/><path d=\"M18 15l3 -3\"/>", "right": "<path d=\"M9 6l6 6l-6 6\"/>", "left": "<path d=\"M15 6l-6 6l6 6\"/>", "x": "<path d=\"M18 6l-12 12\"/><path d=\"M6 6l12 12\"/>", "search": "<path d=\"M3 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0\"/><path d=\"M21 21l-6 -6\"/>", "check": "<path d=\"M5 12l5 5l10 -10\"/>", "tune": "<path d=\"M16 18a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2m0 -12a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2m-7 12a6 6 0 0 1 6 -6a6 6 0 0 1 -6 -6a6 6 0 0 1 -6 6a6 6 0 0 1 6 6\"/>", "info": "<path d=\"M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0\"/><path d=\"M12 9h.01\"/><path d=\"M11 12h1v4h1\"/>"};
+    var ov = null, stack = ['main'], user = {}, busy = false, mutedTab = 'posts', query = '';
+
+    function svg(n, s) { return '<svg viewBox="0 0 24 24" width="' + s + '" height="' + s + '" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + (ICONS[n] || '') + '</svg>'; }
+    function me() { return (typeof currentUser !== 'undefined' && currentUser) || localStorage.getItem('nexus_user_session') || ''; }
+    function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+    function toast(m) { if (typeof nxToast === 'function') nxToast(m); }
+    function lsGet(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
+    function isPrivate() { return user.isPrivate != null ? !!user.isPrivate : localStorage.getItem('nx_is_private') === '1'; }
+    function muted(kind) {
+        if (kind === 'posts') return (user.mutedPostUsers || lsGet('nx_muted_posts_' + me(), [])).slice();
+        return (user.mutedStatusUsers || []).slice();
+    }
+    function saverOn() { return localStorage.getItem('nx_data_saver') === '1'; }
+    function hiddenCount() { try { return (typeof nxState !== 'undefined' && nxState.hidden) ? nxState.hidden.size : lsGet('nx_hidden_posts', []).length; } catch (e) { return 0; } }
+
+    function css() {
+        if (document.getElementById('nxs-style')) return;
+        var st = document.createElement('style'); st.id = 'nxs-style';
+        st.textContent = [
+            '#nxSetOv{position:fixed;inset:0;z-index:99999;background:#000;color:#e6edf3;font-family:Inter,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:14px;display:flex;flex-direction:column;transform:translateX(100%);transition:transform .22s ease;overscroll-behavior:contain}',
+            '#nxSetOv.open{transform:none}',
+            '.nxs-h{display:flex;align-items:center;justify-content:space-between;padding:calc(12px + env(safe-area-inset-top)) 14px 8px;flex:none}',
+            '.nxs-h b{font-size:17px;color:#fff;font-weight:700}',
+            '.nxs-ib{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#8a8b92;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}',
+            '.nxs-body{flex:1;overflow-y:auto;padding-bottom:calc(24px + env(safe-area-inset-bottom));-webkit-overflow-scrolling:touch}',
+            '.nxs-s{margin:6px 12px 10px;height:40px;border-radius:14px;background:#121212;display:flex;align-items:center;gap:10px;padding:0 14px;color:#7d8590}',
+            '.nxs-s input{flex:1;min-width:0;background:none;border:0;outline:none;color:#fff;font:inherit;font-size:14px}',
+            '.nxs-gl{margin:12px 16px 6px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#7d8590}',
+            '.nxs-g{margin:0 12px 10px;background:#0d0d0d;border-radius:14px;padding:4px 0}',
+            '.nxs-r{display:flex;align-items:center;gap:14px;min-height:48px;padding:0 14px;cursor:pointer;-webkit-tap-highlight-color:transparent;border-radius:10px}',
+            '.nxs-r:active{background:#121212}',
+            '.nxs-r .ic{color:#8a8b92;width:24px;height:24px;flex:none;display:flex;align-items:center;justify-content:center}',
+            '.nxs-r .t{flex:1;min-width:0}.nxs-r .t small{display:block;color:#7d8590;font-size:11.5px;margin-top:2px}',
+            '.nxs-r .v{color:#7d8590;font-size:12.5px;flex:none}',
+            '.nxs-r .c{color:#5b616a;flex:none;display:flex}',
+            '.nxs-r.danger,.nxs-r.danger .ic{color:#ff4d6d}',
+            '.nxs-sw{width:42px;height:24px;border-radius:12px;background:#2a2a2a;position:relative;flex:none;transition:background .15s}',
+            '.nxs-sw::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#9299a3;transition:left .15s}',
+            '.nxs-sw.on{background:linear-gradient(45deg,#FDE08D,#B8860B)}.nxs-sw.on::after{left:21px;background:#1a1500}',
+            '.nxs-note{margin:6px 18px 14px;color:#8a8b92;font-size:12.5px;line-height:1.5}',
+            '.nxs-seg{display:flex;gap:8px;margin:6px 12px 10px}',
+            '.nxs-seg div{flex:1;height:38px;border-radius:14px;background:#121212;color:#d8d8d8;font-weight:600;font-size:13px;display:flex;align-items:center;justify-content:center;cursor:pointer}',
+            '.nxs-seg .on{color:#fde08d;box-shadow:inset 4px 4px 9px #000,inset -3px -3px 8px #1b1b1b}',
+            '.nxs-u{display:flex;align-items:center;gap:12px;min-height:54px;padding:0 14px}',
+            '.nxs-u img{width:36px;height:36px;border-radius:50%;object-fit:cover;background:#121212;flex:none}',
+            '.nxs-u b{flex:1;min-width:0;font-weight:600;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
+            '.nxs-btn{height:34px;padding:0 14px;border-radius:12px;background:#121212;color:#fde08d;font-weight:700;font-size:12.5px;border:0;cursor:pointer;flex:none}',
+            '.nxs-empty{text-align:center;color:#7d8590;padding:34px 20px;font-size:13.5px}'
+        ].join('\n');
+        document.head.appendChild(st);
+    }
+
+    // ---------- screens ----------
+    function row(o) {   // o: {act, icon, label, value, sub, sw, on, cls, data}
+        var d = o.data ? Object.keys(o.data).map(function (k) { return ' data-' + k + '="' + esc(o.data[k]) + '"'; }).join('') : '';
+        return '<div class="nxs-r ' + (o.cls || '') + '" data-act="' + o.act + '" data-label="' + esc(o.label.toLowerCase()) + '"' + d + '>' +
+            '<span class="ic">' + svg(o.icon, 22) + '</span><span class="t">' + esc(o.label) + (o.sub ? '<small>' + esc(o.sub) + '</small>' : '') + '</span>' +
+            (o.sw ? '<span class="nxs-sw' + (o.on ? ' on' : '') + '"></span>' : ((o.value != null ? '<span class="v">' + esc(o.value) + '</span>' : '') + (o.noChev ? '' : '<span class="c">' + svg('right', 16) + '</span>'))) + '</div>';
+    }
+    function header(title, back) {
+        return '<div class="nxs-h"><button class="nxs-ib" data-act="' + (back ? 'back' : 'close') + '" aria-label="' + (back ? 'Back' : 'Close') + '">' + svg(back ? 'left' : 'left', 24) + '</button><b>' + esc(title) + '</b><button class="nxs-ib" data-act="close" aria-label="Close">' + svg('x', 22) + '</button></div>';
+    }
+    function mainScreen() {
+        var mc = muted('posts').length + muted('stories').length;
+        return header('Settings & privacy') +
+            '<div class="nxs-body"><div class="nxs-s">' + svg('search', 18) + '<input id="nxsQ" type="text" placeholder="Search settings" autocomplete="off" value="' + esc(query) + '"></div><div id="nxsList">' +
+            '<div class="nxs-gl">Account</div><div class="nxs-g">' + row({ act: 'personal', icon: 'user', label: 'Personal details' }) + '</div>' +
+            '<div class="nxs-gl">Privacy</div><div class="nxs-g">' +
+                row({ act: 'privacy', icon: 'lock', label: 'Account privacy', value: isPrivate() ? 'Private' : 'Public' }) +
+                row({ act: 'muted', icon: 'muted', label: 'Muted accounts', value: mc ? String(mc) : '' }) + '</div>' +
+            '<div class="nxs-gl">Preferences</div><div class="nxs-g">' +
+                row({ act: 'content', icon: 'sliders', label: 'Content preferences' }) +
+                row({ act: 'saver', icon: 'saver', label: 'Data saver', sub: 'Smaller photos to use less data', sw: true, on: saverOn() }) + '</div>' +
+            '<div class="nxs-g" style="margin-top:14px">' + row({ act: 'logout', icon: 'logout', label: 'Log out', cls: 'danger', noChev: true }) + '</div>' +
+            '<div class="nxs-empty" id="nxsNone" style="display:none">No settings found</div></div></div>';
+    }
+    function privacyScreen() {
+        var p = isPrivate();
+        return header('Account privacy', true) + '<div class="nxs-body"><div class="nxs-g" style="margin-top:8px">' +
+            row({ act: 'togglePrivate', icon: 'lock', label: 'Private account', sw: true, on: p }) + '</div>' +
+            '<div class="nxs-note">' + (p
+                ? 'Your account is private. Only your friends can see your posts and profile details.'
+                : 'Your account is public. Anyone can see your posts and profile.') +
+            '<br><br>Changing this updates who can see your earlier posts too. It can take a moment for older posts to catch up.</div></div>';
+    }
+    function mutedScreen() {
+        var list = muted(mutedTab);
+        var av = function (u) { return (typeof npAvatarSvg === 'function') ? npAvatarSvg(u) : ''; };
+        return header('Muted accounts', true) + '<div class="nxs-body">' +
+            '<div class="nxs-seg"><div data-act="mtab" data-k="posts" class="' + (mutedTab === 'posts' ? 'on' : '') + '">Posts (' + muted('posts').length + ')</div><div data-act="mtab" data-k="stories" class="' + (mutedTab === 'stories' ? 'on' : '') + '">Stories (' + muted('stories').length + ')</div></div>' +
+            (list.length ? '<div class="nxs-g">' + list.map(function (u) {
+                return '<div class="nxs-u"><img src="' + esc(av(u)) + '" alt=""><b>@' + esc(u) + '</b><button class="nxs-btn" data-act="unmute" data-u="' + esc(u) + '">Unmute</button></div>';
+            }).join('') + '</div>' : '<div class="nxs-empty">You have not muted any ' + (mutedTab === 'posts' ? 'posts' : 'stories') + '.<br>You can mute someone from their profile or from the \u22EF menu on a post.</div>') + '</div>';
+    }
+    function contentScreen() {
+        var hc = hiddenCount();
+        return header('Content preferences', true) + '<div class="nxs-body"><div class="nxs-g" style="margin-top:8px">' +
+            row({ act: 'tune', icon: 'sliders', label: 'Tune your feed', sub: 'More from people you follow, or more discovery. Pick your topics.' }) +
+            row({ act: 'resetHidden', icon: 'eyeoff', label: 'Hidden posts', sub: hc ? 'Tap to show them again' : 'You have not hidden any posts', value: hc ? String(hc) : '', noChev: !hc }) +
+            '</div></div>';
+    }
+    function screenHtml(id) { return id === 'privacy' ? privacyScreen() : id === 'muted' ? mutedScreen() : id === 'content' ? contentScreen() : mainScreen(); }
+    function paint() {
+        if (!ov) return;
+        var id = stack[stack.length - 1];
+        ov.innerHTML = screenHtml(id);
+        if (id === 'main') {
+            var q = ov.querySelector('#nxsQ');
+            q.addEventListener('input', function () { query = q.value; filter(); });
+            if (query) filter();
+        }
+    }
+    function filter() {
+        var q = query.trim().toLowerCase(), any = false;
+        ov.querySelectorAll('#nxsList .nxs-g').forEach(function (g) {
+            var shown = 0;
+            g.querySelectorAll('.nxs-r').forEach(function (r) { var ok = !q || r.getAttribute('data-label').indexOf(q) !== -1; r.style.display = ok ? '' : 'none'; if (ok) shown++; });
+            g.style.display = shown ? '' : 'none'; if (g.previousElementSibling && g.previousElementSibling.classList.contains('nxs-gl')) g.previousElementSibling.style.display = shown ? '' : 'none';
+            if (shown) any = true;
+        });
+        var none = ov.querySelector('#nxsNone'); if (none) none.style.display = any ? 'none' : '';
+    }
+    function go(id) { stack.push(id); paint(); }
+    function back() { if (stack.length > 1) { stack.pop(); paint(); } else close(); }
+
+    // ---------- actions ----------
+    async function syncPostPrivacy(flag) {      // same rule as the profile page: group / page / channel posts stay public
+        try {
+            var last = null;
+            for (;;) {
+                var q = db.collection('posts').where('username', '==', me()).limit(400);
+                if (last) q = q.startAfter(last);
+                var snap = await q.get(); if (snap.empty) break;
+                var batch = db.batch(), n = 0;
+                snap.forEach(function (d) { var x = d.data(), want = (x.groupId || x.pageId || x.channelId) ? false : !!flag; if (x.authorPrivate !== want) { batch.update(d.ref, { authorPrivate: want }); n++; } });
+                if (n) await batch.commit();
+                last = snap.docs[snap.docs.length - 1]; if (snap.size < 400) break;
+            }
+        } catch (e) { console.warn('post privacy sync failed:', e && e.message); }
+    }
+    async function setPrivate(v) {
+        if (busy) return; busy = true;
+        var prev = isPrivate(); user.isPrivate = v; paint();
+        try {
+            await db.collection('users').doc(me()).set({ isPrivate: v }, { merge: true });
+            try { localStorage.setItem('nx_is_private', v ? '1' : '0'); localStorage.removeItem('nx_pd_' + me() + '_' + me()); } catch (e) {}
+            toast(v ? 'Your account is now private' : 'Your account is now public');
+            syncPostPrivacy(v);
+        } catch (e) { user.isPrivate = prev; paint(); toast('Could not change privacy. Try again.'); }
+        busy = false;
+    }
+    async function unmute(u) {
+        var field = mutedTab === 'posts' ? 'mutedPostUsers' : 'mutedStatusUsers';
+        var list = muted(mutedTab).filter(function (x) { return x !== u; });
+        user[field] = list; paint();
+        try {
+            await db.collection('users').doc(me()).set((function () { var o = {}; o[field] = list; return o; })(), { merge: true });
+            if (field === 'mutedPostUsers') { try { localStorage.setItem('nx_muted_posts_' + me(), JSON.stringify(list)); } catch (e) {} if (typeof nxScheduleRender === 'function') nxScheduleRender(); }
+            toast('Unmuted @' + u);
+        } catch (e) { toast('Could not unmute. Try again.'); }
+    }
+    function onClick(e) {
+        var el = e.target.closest ? e.target.closest('[data-act]') : null; if (!el || !ov.contains(el)) return;
+        switch (el.getAttribute('data-act')) {
+            case 'close': close(); break;
+            case 'back': back(); break;
+            case 'personal': close(); setTimeout(function () { try { if (window.NexusRouter && NexusRouter.navigateTo) NexusRouter.navigateTo('me.html?edit=1'); else location.href = 'me.html?edit=1'; } catch (x) { location.href = 'me.html?edit=1'; } }, 200); break;
+            case 'privacy': go('privacy'); break;
+            case 'togglePrivate': setPrivate(!isPrivate()); break;
+            case 'muted': go('muted'); break;
+            case 'mtab': mutedTab = el.getAttribute('data-k'); paint(); break;
+            case 'unmute': unmute(el.getAttribute('data-u')); break;
+            case 'content': go('content'); break;
+            case 'tune': if (typeof nxOpenTune === 'function') nxOpenTune(); break;
+            case 'resetHidden':
+                if (!hiddenCount()) break;
+                try { localStorage.removeItem('nx_hidden_posts'); if (typeof nxState !== 'undefined') nxState.hidden.clear(); if (typeof nxScheduleRender === 'function') nxScheduleRender(); } catch (x) {}
+                toast('Hidden posts are back in your feed'); paint(); break;
+            case 'saver': {
+                var on = !saverOn(); try { localStorage.setItem('nx_data_saver', on ? '1' : '0'); } catch (x) {}
+                var sw = el.querySelector('.nxs-sw'); if (sw) sw.classList.toggle('on', on);
+                if (typeof nxScheduleRender === 'function') nxScheduleRender();
+                toast(on ? 'Data saver is on' : 'Data saver is off'); break;
+            }
+            case 'logout': close(); setTimeout(function () {
+                var a = document.querySelector('a.nxm-r[onclick*="logoutUser"]');      // the drawer's own Log out link (real click event)
+                if (a) a.click(); else if (typeof logoutUser === 'function') logoutUser({ preventDefault: function () {}, stopPropagation: function () {} });
+            }, 150); break;
+        }
+    }
+
+    // ---------- open / close ----------
+    function open() {
+        css();
+        if (ov) { ov.remove(); ov = null; }
+        stack = ['main']; query = ''; mutedTab = 'posts'; user = {};
+        ov = document.createElement('div'); ov.id = 'nxSetOv'; ov.addEventListener('click', onClick);
+        document.body.appendChild(ov); paint();
+        requestAnimationFrame(function () { requestAnimationFrame(function () { ov.classList.add('open'); }); });
+        // fresh data (shown instantly from the saved copy first)
+        try {
+            db.collection('users').doc(me()).get().then(function (s) { if (s && s.exists && ov) { user = s.data() || {}; paint(); } }).catch(function () {});
+        } catch (e) { /* offline */ }
+    }
+    function close() {
+        if (!ov) return; var o = ov; o.classList.remove('open'); ov = null;
+        setTimeout(function () { o.remove(); }, 230);
+    }
+    return { open: open, close: close };
+})();
