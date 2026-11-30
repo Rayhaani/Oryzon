@@ -207,9 +207,8 @@
                 await loadChatHistoryForContext(newContextKey);
             }
 
-            if (context && typeof context === 'string' && context !== 'EMERGENCY TRAUMA') {
-                document.getElementById('aiTextInput').value = `I'd like to know more about: ${context}. My symptom is...`;
-                document.getElementById('aiTextInput').focus();
+            if (context && typeof context === 'string' && context !== 'EMERGENCY TRAUMA') {                  
+               document.getElementById('aiTextInput').focus();
             }
             if (context === 'EMERGENCY TRAUMA') {
                 document.getElementById('aiTextInput').value = '';
