@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ads admin</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#050505;color:#fff;font:15px/1.4 -apple-system,Segoe UI,Roboto,sans-serif}
+.g{color:#E3C48D}.d{color:#8a8a8a;font-size:12.5px}
+header{position:sticky;top:0;z-index:5;background:#050505;border-bottom:1px solid #151515;padding:12px 14px}
+h1{margin:0 0 10px;font-size:19px}
+.tabs{display:flex;gap:8px;overflow-x:auto}.tabs button{flex:none;border:1px solid #262626;background:#0d0d0d;color:#ccc;border-radius:20px;padding:8px 14px;font-size:13px;cursor:pointer}
+.tabs button.on{border-color:#E3C48D;color:#E3C48D;background:rgba(227,196,141,.1)}
+main{padding:14px;max-width:760px;margin:0 auto}
+.card{background:#0d0d0d;border:1px solid #1b1b1b;border-radius:14px;padding:12px;margin-bottom:10px}
+.row{display:flex;gap:10px;align-items:center}.grow{flex:1;min-width:0}
+.th{width:56px;height:56px;border-radius:10px;background:#1a1a1a center/cover;flex:none}
+.nm{font-weight:600}
+.tag{font-size:11px;font-weight:700;border-radius:20px;padding:3px 9px;background:#1d1d1d;color:#aaa}.tag.live{background:rgba(70,200,120,.15);color:#52d48a}.tag.pend{background:rgba(227,196,141,.15);color:#E3C48D}.tag.end{background:rgba(255,100,100,.12);color:#ff8a8a}
+button.b{border:0;border-radius:10px;padding:10px 14px;font-weight:700;cursor:pointer;color:#1a1204;background:linear-gradient(100deg,#EFCF98,#C99A5B)}button.b:disabled{opacity:.4}
+button.s{border:1px solid #2a2a2a;background:#101010;color:#fff;border-radius:10px;padding:9px 13px;cursor:pointer;font-size:13.5px}
+button.r{border:1px solid #5a2a2a;background:#1a0d0d;color:#ff9a9a;border-radius:10px;padding:9px 13px;cursor:pointer;font-size:13.5px}
+.kp{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}.kp div{background:#0d0d0d;border:1px solid #1b1b1b;border-radius:12px;padding:10px}.kp span{display:block;font-size:11.5px;color:#8a8a8a}.kp b{font-size:18px}
+input,select,textarea{width:100%;background:#0d0d0d;border:1px solid #222;color:#fff;border-radius:10px;padding:10px;font:inherit;margin:4px 0 8px}
+label.c{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;margin:6px 0;color:#ddd}label.c input{width:18px;height:18px;margin:2px 0 0;accent-color:#E3C48D}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.chips button{border:1px solid #333;background:#111;color:#ccc;border-radius:16px;padding:6px 11px;font-size:12.5px;cursor:pointer}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#222;border:1px solid #333;padding:10px 16px;border-radius:12px;z-index:9}
+.fl{color:#ff9a9a;font-size:12.5px;margin-top:6px}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:6px 4px;border-bottom:1px solid #151515;text-align:left}
+</style></head><body>
+<header><h1>Ads admin</h1><div class="tabs" id="tabs"></div></header>
+<main id="m"><div class="d">Loading…</div></main>
+<script type="module">
+import { initializeApp, getApps, getApp } from 'https://www.gstatic.com/firebasejs/11.0.0/firebase-app.js';
+import { getAuth } from 'https://www.gstatic.com/firebasejs/11.0.0/firebase-auth.js';
+const API = 'https://oryzon-backend-ed1q.onrender.com';
+const app = getApps().length ? getApp() : initializeApp({ apiKey: 'AIzaSyDExSOnFbN-wJbT1UFgB-kBs37bEa3KiWc', authDomain: 'oryzon-50ea4.firebaseapp.com', projectId: 'oryzon-50ea4', appId: '1:782106742622:web:902d512bfe42dd4cf289cf' });
+const auth = getAuth(app); await auth.authStateReady();
+const $ = (s, r = document) => r.querySelector(s), esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const usd = k => '$' + ((k || 0) / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }), nf = n => Math.round(n || 0).toLocaleString();
+const PL = { home_banner: 'Home banner', search: 'Search', category_top: 'Category top', sponsored_store: 'Sponsored store', more_from: 'More from…' };
+function toast(t) { const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 2600); }
+async function api(p, body) {
+  const t = auth.currentUser ? await auth.currentUser.getIdToken() : '';
+  const r = await fetch(API + p, { method: body === undefined ? 'GET' : 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + t }, body: body === undefined ? undefined : JSON.stringify(body) });
+  const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'Error ' + r.status); return j;
+}
+const TABS = [['in_review', 'Review'], ['live', 'Live'], ['all', 'All'], ['rev', 'Revenue'], ['price', 'Pricing'], ['house', 'New ad'], ['rep', 'Reports'], ['ver', 'Verify'], ['rev2', 'Reviews']];
+let tab = 'in_review', counts = {};
+function tabs() { $('#tabs').innerHTML = TABS.map(([k, l]) => `<button class="${tab === k ? 'on' : ''}" data-t="${k}">${l}${k === 'in_review' && counts.in_review ? ' · ' + counts.in_review : ''}</button>`).join(''); }
+$('#tabs').onclick = e => { const b = e.target.closest('[data-t]'); if (b) { tab = b.dataset.t; go(); } };
+const POLICY = ['Product photo is clear and not misleading', 'No prohibited or counterfeit items', 'Price and details match the listing', 'No contact details or external links in the image', 'Seller is in good standing'];
+const REASONS = ['Image is unclear or misleading', 'Prohibited or restricted item', 'Price does not match listing', 'Contains contact details / links', 'Low quality listing'];
+function tg(c) { if (c.status === 'approved') return c.paused ? ['Paused', ''] : ['Live', 'live']; return { in_review: ['In review', 'pend'], pending_payment: ['Unpaid', ''], rejected: ['Rejected', 'end'], ended: ['Ended', 'end'], exhausted: ['Budget used', 'end'], cancelled: ['Cancelled', 'end'] }[c.status] || [c.status, '']; }
+function card(c, review) {
+  const g = tg(c), t = c.targeting || {}, cr = c.creative || {};
+  return `<div class="card" data-id="${c.id}"><div class="row"><div class="th" style="background-image:url(${esc(cr.imageUrl || '')})"></div><div class="grow"><div class="nm">${esc(cr.headline)}</div><div class="d">@${esc(c.vendorId)} · ${(c.placements || []).map(k => PL[k]).join(', ')}</div><div class="d">${c.house ? 'House ad' : usd(c.budgetCents)} · ${c.days} days · ${esc(t.state || t.cc || 'Everywhere')}</div></div><span class="tag ${g[1]}">${g[0]}</span></div>
+  <div class="d" style="margin-top:8px">${nf(c.impressions)} views · ${nf(c.clicks)} clicks · ${c.ctr}% CTR · spent ${usd(c.spentCents)}${c.enquiries ? ' · ' + c.enquiries + ' enquiries' : ''}</div>
+  ${c.fraudFlag ? '<div class="fl">⚠ Unusual click rate — check traffic</div>' : ''}${c.rejectReason ? `<div class="fl">Reason: ${esc(c.rejectReason)}</div>` : ''}
+  ${review ? `<div style="margin-top:10px">${POLICY.map((p, i) => `<label class="c"><input type="checkbox" class="pol">${p}</label>`).join('')}</div><div class="acts"><button class="b" data-a="approve" disabled>Approve</button><button class="s" data-a="edit">Edit</button><button class="r" data-a="reject">Reject</button></div>`
+    : `<div class="acts">${c.status === 'approved' ? (c.paused ? '<button class="s" data-a="unpause">Unpause</button>' : '<button class="s" data-a="pause">Pause</button>') : ''}${['approved', 'in_review'].includes(c.status) ? '<button class="s" data-a="edit">Edit</button><button class="r" data-a="reject">Reject &amp; refund</button>' : ''}</div>`}
+  <div class="ed"></div></div>`;
+}
+async function go() {
+  tabs(); const m = $('#m');
+  if (!auth.currentUser) { m.innerHTML = '<div class="card">Sign in on the shop with the admin account first, then open this page again.</div>'; return; }
+  try {
+    if (tab === 'ver') return vers(m); if (tab === 'rev2') return revs(m); if (tab === 'rep') return reps(m); if (tab === 'rev') return rev(m); if (tab === 'price') return price(m); if (tab === 'house') return house(m);
+    const r = await api('/ads/admin/campaigns' + (tab === 'all' ? '' : '?status=' + tab)); counts = r.counts || {}; tabs();
+    m.innerHTML = r.campaigns.length ? r.campaigns.map(c => card(c, tab === 'in_review')).join('') : '<div class="d">Nothing here.</div>';
+  } catch (e) { m.innerHTML = `<div class="card">${esc(e.message)}</div>`; }
+}
+document.addEventListener('change', e => { if (e.target.classList.contains('pol')) { const c = e.target.closest('.card'); c.querySelector('[data-a=approve]').disabled = c.querySelectorAll('.pol:not(:checked)').length > 0; } });
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-a]'); if (!b) return; const c = b.closest('.card'), id = c.dataset.id, a = b.dataset.a, ed = c.querySelector('.ed');
+  try {
+    if (a === 'approve' || a === 'pause' || a === 'unpause') { await api(`/ads/admin/campaign/${id}/${a}`, {}); toast('Done'); go(); }
+    else if (a === 'reject') { ed.innerHTML = `<div class="chips">${REASONS.map(r => `<button data-r="${esc(r)}">${esc(r)}</button>`).join('')}</div><input class="rs" placeholder="Reason shown to the advertiser"><button class="r" data-a="rejgo">Confirm reject &amp; refund</button>`; }
+    else if (a === 'rejgo') { const r = c.querySelector('.rs').value.trim(); if (!r) return toast('Give a reason'); const x = await api(`/ads/admin/campaign/${id}/reject`, { reason: r }); toast('Rejected · refunded ' + usd(x.refundedCents)); go(); }
+    else if (a === 'edit') { const cr = JSON.parse(c.dataset.cr || 'null'); ed.innerHTML = `<input class="eh" maxlength="60" placeholder="Headline"><input class="es" maxlength="60" placeholder="Sub line"><select class="ec"><option>View</option><option>Visit store</option><option>Shop now</option><option>Chat now</option></select><input class="ei" placeholder="Image URL (https)"><button class="b" data-a="edgo">Save changes</button>`; }
+    else if (a === 'edgo') { const cr = {}; const h = c.querySelector('.eh').value, s = c.querySelector('.es').value, i = c.querySelector('.ei').value; if (h) cr.headline = h; if (s) cr.sub = s; if (i) cr.imageUrl = i; cr.cta = c.querySelector('.ec').value; await api(`/ads/admin/campaign/${id}/edit`, { creative: cr }); toast('Saved'); go(); }
+  } catch (er) { toast(er.message); }
+});
+document.addEventListener('click', e => { const r = e.target.closest('[data-r]'); if (r) { r.closest('.ed').querySelector('.rs').value = r.dataset.r; } });
+async function rev(m) {
+  const r = await api('/ads/admin/revenue?days=30'), days = Object.keys(r.cashByDay).sort();
+  m.innerHTML = `<div class="kp"><div><span>Cash in (30d)</span><b class="g">${usd(r.cashInCents)}</b></div><div><span>Earned (delivered)</span><b class="g">${usd(r.earnedCents)}</b></div><div><span>Live ads</span><b>${r.liveAds}</b></div><div><span>Views</span><b>${nf(r.impressions)}</b></div><div><span>Clicks</span><b>${nf(r.clicks)}</b></div><div><span>CTR</span><b>${r.ctr}%</b></div></div>
+  <div class="card"><div class="nm" style="margin-bottom:6px">Top advertisers</div><table>${r.topAdvertisers.map(a => `<tr><td>@${esc(a.vendorId)}</td><td style="text-align:right" class="g">${usd(a.cents)}</td></tr>`).join('') || '<tr><td class="d">No payments yet</td></tr>'}</table></div>
+  <div class="card"><div class="nm" style="margin-bottom:6px">Cash in by day</div><table>${days.map(d => `<tr><td>${d}</td><td style="text-align:right">${usd(r.cashByDay[d])}</td></tr>`).join('') || '<tr><td class="d">No data</td></tr>'}</table></div>`;
+}
+async function price(m) {
+  const cfg = await api('/ads/config'), p = cfg.pricing, fx = cfg.fx || {};
+  m.innerHTML = `<div class="card"><div class="nm">Rates in US dollars (per 1,000 views or per click)</div>${Object.keys(p.placements).map(k => `<div class="row" style="margin-top:8px"><div class="grow">${PL[k]} <span class="d">(${p.placements[k].model === 'cpm' ? 'per 1,000 views' : 'per click'})</span></div><input style="width:100px;margin:0" type="number" step="0.01" data-k="${k}" value="${p.placements[k].rateCents / 100}"><label class="c" style="margin:0"><input type="checkbox" data-e="${k}" ${p.placements[k].enabled ? 'checked' : ''}>on</label></div>`).join('')}
+  <div class="row" style="margin-top:12px"><div class="grow">Min budget $</div><input style="width:110px;margin:0" type="number" id="pmn" value="${p.minBudgetCents / 100}"></div><div class="row" style="margin-top:8px"><div class="grow">Max budget $</div><input style="width:110px;margin:0" type="number" id="pmx" value="${p.maxBudgetCents / 100}"></div><div class="acts"><button class="b" id="psv">Save pricing</button></div></div>
+  <div class="card"><div class="nm">Exchange rates (units per 1 US dollar)</div><div class="d">Used to show local prices and to charge in the buyer's currency. Keep them current.</div>${Object.keys(fx).filter(k => k !== 'USD').map(k => `<div class="row" style="margin-top:8px"><div class="grow">1 USD =</div><input style="width:120px;margin:0" type="number" step="0.01" data-fx="${k}" value="${fx[k]}"><div style="width:44px">${k}</div></div>`).join('')}
+  <div class="row" style="margin-top:8px"><input id="fxn" placeholder="Add currency code (e.g. EUR)" style="margin:0"><input id="fxv" type="number" step="0.01" placeholder="rate" style="margin:0;width:100px"></div><div class="acts"><button class="b" id="fxs">Save rates</button></div></div>`;
+  $('#fxs').onclick = async () => { const rates = {}; m.querySelectorAll('[data-fx]').forEach(i => { rates[i.dataset.fx] = +i.value; }); const n = $('#fxn').value.trim().toUpperCase(), v = +$('#fxv').value; if (n && v > 0) rates[n] = v; try { await api('/ads/admin/fx', { rates }); toast('Rates saved'); price(m); } catch (e) { toast(e.message); } };
+  $('#psv').onclick = async () => { const pl = {}; m.querySelectorAll('[data-k]').forEach(i => { pl[i.dataset.k] = { rateCents: Math.round(+i.value * 100), enabled: m.querySelector(`[data-e=${i.dataset.k}]`).checked }; }); try { await api('/ads/admin/pricing', { placements: pl, minBudgetCents: Math.round(+$('#pmn').value * 100), maxBudgetCents: Math.round(+$('#pmx').value * 100) }); toast('Saved'); } catch (e) { toast(e.message); } };
+}
+function house(m) {
+  m.innerHTML = `<div class="card"><div class="nm">Create a free house / partner ad</div><div class="d">Goes live immediately, no payment.</div>
+  <input id="hv" placeholder="Seller username (vendorId)"><input id="hp" placeholder="Product ID (optional — leave empty for a store ad)"><input id="hh" maxlength="60" placeholder="Headline"><input id="hs" maxlength="60" placeholder="Sub line (e.g. price)"><input id="hi" placeholder="Image URL (https)">
+  <select id="hc"><option>Visit store</option><option>View</option><option>Shop now</option><option>Chat now</option></select>
+  <div class="d">Placements</div>${Object.keys(PL).map(k => `<label class="c"><input type="checkbox" data-p="${k}" ${k === 'home_banner' ? 'checked' : ''}>${PL[k]}</label>`).join('')}
+  <div class="row"><input id="hcc" placeholder="Country code (NG)" style="margin:0"><input id="hst" placeholder="State (optional)" style="margin:0"><input id="hd" type="number" value="7" style="margin:0;width:80px"></div><div class="acts"><button class="b" id="hgo">Create ad</button></div></div>`;
+  $('#hgo').onclick = async () => { try { await api('/ads/admin/house', { vendorId: $('#hv').value, productId: $('#hp').value, kind: $('#hp').value ? 'product' : 'store', days: +$('#hd').value || 7, placements: [...m.querySelectorAll('[data-p]:checked')].map(i => i.dataset.p), creative: { headline: $('#hh').value, sub: $('#hs').value, imageUrl: $('#hi').value, cta: $('#hc').value }, targeting: { cc: $('#hcc').value, state: $('#hst').value } }); toast('Ad created'); tab = 'live'; go(); } catch (e) { toast(e.message); } };
+}
+const RN = { scam: 'Scam', fake_item: 'Fake item', abusive: 'Abusive', harassment: 'Harassment', prohibited: 'Prohibited', spam: 'Spam', other: 'Other' };
+async function reps(m) {
+  const r = await api('/reports/admin');
+  m.innerHTML = r.reports.length ? r.reports.map(x => `<div class="card" data-id="${x.id}"><div class="row"><div class="grow"><div class="nm">${esc(x.type)} · @${esc(x.target)} <span class="tag end">${RN[x.reason] || x.reason}</span></div><div class="d">by @${esc(x.reporter)} · ${new Date(x.createdAt).toLocaleString()} · ${x.targetTotal} report(s) on this user</div></div></div>${x.details ? `<div style="margin-top:8px">${esc(x.details)}</div>` : ''}${(x.messages || []).length ? `<div class="card" style="margin-top:8px">${x.messages.map(z => `<div class="d"><b class="g">${z.from === 'reporter' ? '@' + esc(x.reporter) : '@' + esc(x.target)}</b>: ${esc(z.text)}</div>`).join('')}</div>` : ''}<div class="acts"><button class="s" data-q="dismiss">Dismiss</button><button class="s" data-q="warn">Warn user</button><button class="r" data-q="actioned">Action taken</button></div></div>`).join('') : '<div class="d">No open reports.</div>';
+}
+document.addEventListener('click', async e => { const b = e.target.closest('[data-q]'); if (!b) return; try { await api('/reports/admin/' + b.closest('.card').dataset.id, { action: b.dataset.q }); toast('Done'); go(); } catch (er) { toast(er.message); } });
+async function vers(m) {
+  const r = await api('/verify/admin?status=pending');
+  m.innerHTML = r.requests.length ? r.requests.map(x => `<div class="card" data-s="${esc(x.seller)}"><div class="nm">@${esc(x.seller)}</div><div class="d">${new Date(x.createdAt).toLocaleString()}</div><div style="margin-top:8px">${esc(x.note)}</div><div class="acts"><button class="b" data-v="approve">Verify</button><button class="r" data-v="reject">Reject</button></div></div>`).join('') : '<div class="d">No pending requests.</div>';
+}
+async function revs(m) {
+  const r = await api('/reviews/admin/list');
+  m.innerHTML = r.reviews.length ? r.reviews.map(x => `<div class="card" data-id="${esc(x.id)}"><div class="nm">${'★'.repeat(x.stars)} @${esc(x.reviewer)} → @${esc(x.seller)} ${x.removed ? '<span class="tag end">removed</span>' : ''}</div><div style="margin-top:6px">${esc(x.text)}</div>${x.removed ? '' : '<div class="acts"><button class="r" data-rm="1">Remove</button></div>'}</div>`).join('') : '<div class="d">No reviews.</div>';
+}
+document.addEventListener('click', async e => {
+  const v = e.target.closest('[data-v]'), rm = e.target.closest('[data-rm]');
+  try {
+    if (v) { await api('/verify/admin/' + v.closest('.card').dataset.s, { action: v.dataset.v }); toast('Done'); go(); }
+    if (rm) { await api('/reviews/admin/' + rm.closest('.card').dataset.id + '/remove', {}); toast('Removed'); go(); }
+  } catch (er) { toast(er.message); }
+});
+
+go();
+</script></body></html>
