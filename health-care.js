@@ -185,7 +185,7 @@
   }
 
   /* — Mother & Child UI — */
-  var fmt = function (d) { return d.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }); };
+  var fmt = function (d) { return d.toLocaleDateString(localStorage.getItem('nexusHomeLang') || undefined, { day: 'numeric', month: 'short', year: 'numeric' }); };
   var PREG_KEY = function () { return 'nexusMCHpreg_' + pid(); }, KIDS_KEY = function () { return 'nexusMCHkids_' + pid(); };
   var DANGER = ['Vaginal bleeding', 'Severe headache, blurred vision or swelling of face/hands', 'Fits (convulsions)', 'Fever', 'Severe belly pain', 'Baby moving much less (after 28 weeks)', 'Water leaking before labour', 'Difficulty breathing'];
   /* — reminders (local only): vaccines due/overdue + next antenatal contact — */
@@ -604,7 +604,7 @@
   }
   var nid = function (p) { return p + '-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); };
   var st = { v: 'list', pid: '', q: '', busy: false, msg: '' };
-  var fmtD = function (t) { return new Date(t).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }); };
+  var fmtD = function (t) { return new Date(t).toLocaleDateString(localStorage.getItem('nexusHomeLang') || undefined, { day: 'numeric', month: 'short', year: 'numeric' }); };
   var numv = function (id, lo, hi) { var e = $(id); if (!e || e.value === '') return null; var v = parseFloat(e.value); return isFinite(v) && v >= lo && v <= hi ? v : NaN; };
 
   /* ---- screening thresholds (referral flags only) ---- */
