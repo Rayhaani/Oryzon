@@ -1318,9 +1318,11 @@ async function uploadLiveRecording(liveId) {
     }
 }
 
-async function notifyFollowersLive() {
+ async function notifyFollowersLive() {
     try {
-        const followsSnap = await db.collection('follows').where('following', '==', currentUser).get();
+        const idToken = firebase.auth().currentUser ? await firebase.auth().currentUser.getIdToken() : null;
+        if (!idToken) return;
+        const followsSnap = await db.collection('follows').where('following', '==', currentUser).get();       
         const fullName = localStorage.getItem('nexus_profile_cache')
             ? (JSON.parse(localStorage.getItem('nexus_profile_cache')).fullName || currentUser)
             : currentUser;
@@ -1329,7 +1331,7 @@ async function notifyFollowersLive() {
             const followerUsername = doc.data().follower;
             fetch(`${BACKEND_URL}/send-push`, {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${idToken}` },
                 body: JSON.stringify({
                     username: followerUsername,
                     title: '🔴 Live yanzu',
