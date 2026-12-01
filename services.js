@@ -4384,10 +4384,13 @@ async function initPushNotifications() {
 
         if (!token) return;
 
-        // Save token to backend
+                // Save token to backend (signed-in users only)
+        if (typeof guaranteeAuth === 'function') await guaranteeAuth();
+        const idToken = firebase.auth().currentUser ? await firebase.auth().currentUser.getIdToken() : null;
+        if (!idToken) return;
         await fetch(`${BACKEND_URL}/save-fcm-token`, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${idToken}` },
             body: JSON.stringify({ username: sessionUser, token })
         });
 
@@ -4405,9 +4408,11 @@ async function initPushNotifications() {
 // Aika push notification (internal function)
 async function sendPushToUser(username, title, body, data = {}) {
     try {
+        const idToken = firebase.auth().currentUser ? await firebase.auth().currentUser.getIdToken() : null;
+        if (!idToken) return;
         await fetch(`${BACKEND_URL}/send-push`, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${idToken}` },
             body: JSON.stringify({ username, title, body, data })
         });
     } catch (err) {
