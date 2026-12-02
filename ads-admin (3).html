@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#050505"><title>Marketplace Ads</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{height:100%}
+body{margin:0;background:#050505;color:#fff;font:15px/1.4 Inter,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+.g{color:#E3C48D}.d{color:#8a8a8a;font-size:12.5px}
+/* search bar = exact copy of the shop's .top-searchbar-full + .mk-locbtn */
+.sb{position:relative;margin:12px 12px 12px;background:#262626;border-radius:12px;display:flex;align-items:center;gap:10px;padding:9px 12px;flex:none}
+.sb input{flex:1;min-width:0;background:transparent;border:none;outline:none;color:#fff;font-size:14px;font-family:Inter,sans-serif;margin:0;padding:0;border-radius:0;text-overflow:ellipsis}
+.sb input::placeholder{color:rgba(255,255,255,.45)}
+.sb svg{flex-shrink:0}
+#loc{flex:none;display:inline-flex;align-items:center;gap:6px;height:28px;margin:-6px 0 -6px -6px;padding:0 10px;border:0;border-radius:14px;background:linear-gradient(90deg,rgba(227,196,141,.34),rgba(227,196,141,.10));color:#E3C48D;font:600 13px/1 Inter,system-ui,sans-serif;cursor:pointer}
+#loc i{font-style:normal}#loc span{max-width:86px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#locmenu{position:absolute;left:0;top:calc(100% + 6px);z-index:20;min-width:180px;max-height:260px;overflow:auto;background:#0d0d0d;border:1px solid #3a3120;border-radius:12px;box-shadow:0 12px 30px #000;padding:4px}
+#locmenu button{display:block;width:100%;text-align:left;border:0;background:none;color:#cfcfcf;padding:9px 12px;font-size:13.5px;border-radius:8px;margin:0;cursor:pointer}
+#locmenu button.on{color:#E3C48D;font-weight:600;background:linear-gradient(90deg,rgba(227,196,141,.22),rgba(227,196,141,0))}
+.body{flex:1;min-height:0;display:flex}
+.rail{width:98px;flex:none;padding:4px 8px;overflow-y:auto}
+.rail button{display:flex;justify-content:space-between;align-items:center;width:100%;border:0;background:none;color:#8a8a8a;padding:9px 10px;margin-bottom:2px;border-radius:10px;font:inherit;font-size:13px;cursor:pointer;text-align:left}
+.rail button.on{background:#1c1710;color:#E3C48D;font-weight:700}
+.rail i{font-style:normal;font-size:10px;font-weight:700;background:#222;color:#aaa;border-radius:10px;padding:1px 6px}.rail button.on i{background:#E3C48D;color:#000}
+main{flex:1;min-width:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:4px 14px calc(18px + env(safe-area-inset-bottom)) 4px}
+@media(min-width:700px){.rail{width:170px}.sb{max-width:640px;margin-left:auto;margin-right:auto;align-self:stretch;width:calc(100% - 24px)}main{max-width:760px}}
+.card{background:#0f0f0f;border:1px solid #222;border-radius:14px;padding:10px;margin-bottom:10px}
+.row{display:flex;gap:10px;align-items:center}.grow{flex:1;min-width:0}
+.th{width:58px;height:58px;border-radius:10px;background:linear-gradient(135deg,#3a2a18,#1a1a1a) center/cover;flex:none}
+.nm{font-weight:600;font-size:14px}
+.tag{font-size:10px;font-weight:700;border-radius:20px;padding:2px 8px;background:#1d1d1d;color:#aaa;vertical-align:middle}.tag.live{background:rgba(70,200,120,.15);color:#52d48a}.tag.pend{background:rgba(227,196,141,.15);color:#E3C48D}.tag.end{background:rgba(255,100,100,.12);color:#ff8a8a}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.acts button{flex:1}
+button.b{border:0;border-radius:10px;padding:9px 12px;font-weight:700;font-size:13px;cursor:pointer;color:#1a1205;background:linear-gradient(100deg,#EFCF98 0%,#E3BC82 32%,#C99A5B 64%,#A06A33 100%)}button.b:disabled{opacity:.4}
+button.s{border:1px solid #2a2a2a;background:transparent;color:#8a8a8a;border-radius:10px;padding:9px 12px;cursor:pointer;font-size:13px;font-weight:600}
+button.r{border:1px solid #5a2a2a;background:#1a0d0d;color:#ff9a9a;border-radius:10px;padding:9px 12px;cursor:pointer;font-size:13px;font-weight:600}
+button.lk{border:0;background:none;color:#E3C48D;font-size:12.5px;cursor:pointer;padding:2px 0;flex:none}
+.kp{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:12px}.kp div{background:#0f0f0f;border:1px solid #222;border-radius:12px;padding:10px}.kp span{display:block;font-size:11.5px;color:#8a8a8a}.kp b{font-size:18px}
+input,select,textarea{width:100%;background:#0f0f0f;border:1px solid #222;color:#fff;border-radius:10px;padding:10px;font:inherit;margin:4px 0 8px;outline:0}
+input:focus,select:focus{border-color:#E3C48D}
+label.c{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;margin:6px 0;color:#ddd}label.c input{width:18px;height:18px;margin:2px 0 0;accent-color:#E3C48D}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.chips button{border:1px solid #333;background:#111;color:#ccc;border-radius:16px;padding:6px 11px;font-size:12.5px;cursor:pointer}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#222;border:1px solid #333;padding:10px 16px;border-radius:12px;z-index:99}
+.fl{color:#ff9a9a;font-size:12.5px;margin-top:6px}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:6px 4px;border-bottom:1px solid #151515;text-align:left}
+/* chat thread overlay (no divider under the header) */
+#thr{position:fixed;inset:0;z-index:60;background:#050505;display:flex;flex-direction:column}
+.th-h{display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 14px) 14px 10px;flex:none}
+.av{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#E3C48D,#7a4a1c);display:grid;place-items:center;font-weight:700;font-size:13px;color:#1a1205;flex:none}
+.av.b2{margin-left:-18px;background:linear-gradient(135deg,#888,#333);color:#fff}
+.th-b{flex:1;overflow-y:auto;display:flex;flex-direction:column;padding:8px 0 20px}
+.bb{max-width:78%;padding:8px 11px;border-radius:14px;font-size:14px;margin:4px 14px;line-height:1.35;word-break:break-word}
+.bb.me{background:#1c1710;border:1px solid #3a2e1a;align-self:flex-end;border-bottom-right-radius:4px}.bb.ot{background:#151515;border:1px solid #222;align-self:flex-start;border-bottom-left-radius:4px}
+.bb .t{font-size:9.5px;color:#8a8a8a;display:block;margin-top:3px}
+.dv{align-self:center;font-size:10.5px;color:#8a8a8a;margin:10px;background:#111;padding:3px 10px;border-radius:12px}
+</style></head><body>
+<div class="sb"><button id="loc" type="button" aria-label="Location filter"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a7 7 0 0 0-7 7c0 5.3 7 13 7 13s7-7.7 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg><span id="loct">Anywhere</span><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="#8a8a8a" stroke-width="4"><path d="M5 9l7 7 7-7"/></svg></button>
+<input id="q" type="text" placeholder="Search ads, sellers, reports..." autocomplete="off"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.5)" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></div>
+<div class="body"><nav class="rail" id="tabs"></nav><main id="m"><div class="d">Loading…</div></main></div>
+<script type="module">
+import { initializeApp, getApps, getApp } from 'https://www.gstatic.com/firebasejs/11.0.0/firebase-app.js';
+import { getAuth, initializeAuth, browserSessionPersistence, indexedDBLocalPersistence, browserLocalPersistence } from 'https://www.gstatic.com/firebasejs/11.0.0/firebase-auth.js';
+const API = 'https://oryzon-backend-ed1q.onrender.com';
+const app = getApps().length ? getApp() : initializeApp({ apiKey: 'AIzaSyDExSOnFbN-wJbT1UFgB-kBs37bEa3KiWc', authDomain: 'oryzon-50ea4.firebaseapp.com', projectId: 'oryzon-50ea4', appId: '1:782106742622:web:902d512bfe42dd4cf289cf' });
+/* the admin panel signs in with session persistence, the shop with local persistence: accept either */
+let auth; try { auth = initializeAuth(app, { persistence: [browserSessionPersistence, indexedDBLocalPersistence, browserLocalPersistence] }); } catch (e) { auth = getAuth(app); }
+await auth.authStateReady();
+const $ = (s, r = document) => r.querySelector(s), esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const naira = k => '₦' + Math.round((k || 0) / 100).toLocaleString(), nf = n => Math.round(n || 0).toLocaleString();
+const PL = { home_banner: 'Home banner', search: 'Search', category_top: 'Category top', sponsored_store: 'Sponsored store', more_from: 'More from…' };
+function toast(t) { const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 2600); }
+async function api(p, body) {
+  const t = auth.currentUser ? await auth.currentUser.getIdToken() : '';
+  const r = await fetch(API + p, { method: body === undefined ? 'GET' : 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + t }, body: body === undefined ? undefined : JSON.stringify(body) });
+  const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'Error ' + r.status); return j;
+}
+const TABS = [['in_review', 'Review'], ['live', 'Live'], ['all', 'All'], ['rev', 'Revenue'], ['price', 'Pricing'], ['house', 'New ad'], ['rep', 'Reports'], ['ver', 'Verify'], ['rev2', 'Reviews']];
+let tab = 'in_review', counts = {};
+const CK = { in_review: 'in_review', live: 'live', rep: 'rep', ver: 'ver' };
+function tabs() { $('#tabs').innerHTML = TABS.map(([k, l]) => `<button class="${tab === k ? 'on' : ''}" data-t="${k}"><span>${l}</span>${CK[k] && counts[CK[k]] ? `<i>${counts[CK[k]]}</i>` : ''}</button>`).join(''); }
+$('#tabs').onclick = e => { const b = e.target.closest('[data-t]'); if (b) { tab = b.dataset.t; go(); } };
+const POLICY = ['Product photo is clear and not misleading', 'No prohibited or counterfeit items', 'Price and details match the listing', 'No contact details or external links in the image', 'Seller is in good standing'];
+const REASONS = ['Image is unclear or misleading', 'Prohibited or restricted item', 'Price does not match listing', 'Contains contact details / links', 'Low quality listing'];
+function tg(c) { if (c.status === 'approved') return c.paused ? ['Paused', ''] : ['Live', 'live']; return { in_review: ['In review', 'pend'], pending_payment: ['Unpaid', ''], rejected: ['Rejected', 'end'], ended: ['Ended', 'end'], exhausted: ['Budget used', 'end'], cancelled: ['Cancelled', 'end'] }[c.status] || [c.status, '']; }
+function card(c, review) {
+  const g = tg(c), t = c.targeting || {}, cr = c.creative || {}, reg = t.state || t.cc || 'Everywhere';
+  return `<div class="card" data-id="${c.id}" data-region="${esc(reg)}"><div class="row"><div class="th"${cr.imageUrl ? ` style="background-image:url(${esc(cr.imageUrl)})"` : ''}></div><div class="grow"><div class="nm">${esc(cr.headline)} <span class="tag ${g[1]}">${g[0]}</span></div><div class="d">@${esc(c.vendorId)} · ${(c.placements || []).map(k => PL[k]).join(', ')}</div><div class="d">${c.house ? 'House ad' : naira(c.budgetKobo)} · ${c.days} days · ${esc(reg)}</div></div></div>
+  <div class="d" style="margin-top:8px">${nf(c.impressions)} views · ${nf(c.clicks)} clicks · ${c.ctr}% CTR · spent ${naira(c.spentKobo)}${c.enquiries ? ' · ' + c.enquiries + ' enquiries' : ''}</div>
+  ${c.fraudFlag ? '<div class="fl">⚠ Unusual click rate — check traffic</div>' : ''}${c.rejectReason ? `<div class="fl">Reason: ${esc(c.rejectReason)}</div>` : ''}
+  ${review ? `<div class="acts"><button class="s" data-a="reject">Reject</button><button class="b" data-a="checks">Approve</button></div><div class="acts" style="margin-top:6px"><button class="lk" data-a="edit">Edit details</button></div>`
+    : `<div class="acts">${c.status === 'approved' ? (c.paused ? '<button class="s" data-a="unpause">Unpause</button>' : '<button class="s" data-a="pause">Pause</button>') : ''}${['approved', 'in_review'].includes(c.status) ? '<button class="s" data-a="edit">Edit</button><button class="r" data-a="reject">Reject &amp; refund</button>' : ''}</div>`}
+  <div class="ed"></div></div>`;
+}
+async function go() {
+  tabs(); const m = $('#m');
+  if (!auth.currentUser) { m.innerHTML = '<div class="card">Sign in on the shop with the admin account first, then open this page again.</div>'; return; }
+  try {
+    if (tab === 'ver') return vers(m); if (tab === 'rev2') return revs(m); if (tab === 'rep') return reps(m); if (tab === 'rev') return rev(m); if (tab === 'price') return price(m); if (tab === 'house') return house(m);
+    const r = await api('/ads/admin/campaigns' + (tab === 'all' ? '' : '?status=' + tab)); counts = r.counts || {}; tabs();
+    m.innerHTML = r.campaigns.length ? r.campaigns.map(c => card(c, tab === 'in_review')).join('') : '<div class="d">Nothing here.</div>';
+    regions(r.campaigns); filt();
+  } catch (e) { m.innerHTML = `<div class="card">${esc(e.message)}</div>`; }
+}
+/* search + location capsule: filter the cards on screen */
+let region = '', regList = [];
+function regions(cs) { const s = new Set(); cs.forEach(c => { const t = c.targeting || {}; s.add(t.state || t.cc || 'Everywhere'); }); regList = [...s]; }
+function filt() {
+  const q = ($('#q').value || '').toLowerCase().trim();
+  document.querySelectorAll('#m .card[data-id]').forEach(c => { const ok = (!q || c.textContent.toLowerCase().includes(q)) && (!region || c.dataset.region === region); c.style.display = ok ? '' : 'none'; });
+}
+$('#q').oninput = filt;
+$('#loc').onclick = e => {
+  e.stopPropagation(); const old = $('#locmenu'); if (old) return old.remove();
+  const d = document.createElement('div'); d.id = 'locmenu';
+  d.innerHTML = ['Anywhere'].concat(regList).map(r => `<button data-lr="${esc(r)}" class="${(r === 'Anywhere' ? '' : r) === region ? 'on' : ''}">${esc(r)}</button>`).join('');
+  d.onclick = ev => { const b = ev.target.closest('button'); if (!b) return; region = b.dataset.lr === 'Anywhere' ? '' : b.dataset.lr; $('#loct').textContent = b.dataset.lr; d.remove(); filt(); };
+  $('.sb').appendChild(d);
+};
+document.addEventListener('click', () => { const m = $('#locmenu'); if (m) m.remove(); });
+document.addEventListener('change', e => { if (e.target.classList.contains('pol')) { const c = e.target.closest('.card'); c.querySelector('[data-a=approve]').disabled = c.querySelectorAll('.pol:not(:checked)').length > 0; } });
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-a]'); if (!b) return; const c = b.closest('.card'), id = c.dataset.id, a = b.dataset.a, ed = c.querySelector('.ed');
+  try {
+    if (a === 'checks') { ed.innerHTML = POLICY.map(p => `<label class="c"><input type="checkbox" class="pol">${p}</label>`).join('') + '<div class="acts"><button class="b" data-a="approve" disabled>Confirm approval</button></div>'; }
+    else if (a === 'approve' || a === 'pause' || a === 'unpause') { await api(`/ads/admin/campaign/${id}/${a}`, {}); toast('Done'); go(); }
+    else if (a === 'reject') { ed.innerHTML = `<div class="chips">${REASONS.map(r => `<button data-r="${esc(r)}">${esc(r)}</button>`).join('')}</div><input class="rs" placeholder="Reason shown to the advertiser"><button class="r" data-a="rejgo">Confirm reject &amp; refund</button>`; }
+    else if (a === 'rejgo') { const r = c.querySelector('.rs').value.trim(); if (!r) return toast('Give a reason'); const x = await api(`/ads/admin/campaign/${id}/reject`, { reason: r }); toast('Rejected · refunded ' + naira(x.refundedKobo)); go(); }
+    else if (a === 'edit') { const cr = JSON.parse(c.dataset.cr || 'null'); ed.innerHTML = `<input class="eh" maxlength="60" placeholder="Headline"><input class="es" maxlength="60" placeholder="Sub line"><select class="ec"><option>View</option><option>Visit store</option><option>Shop now</option><option>Chat now</option></select><input class="ei" placeholder="Image URL (https)"><button class="b" data-a="edgo">Save changes</button>`; }
+    else if (a === 'edgo') { const cr = {}; const h = c.querySelector('.eh').value, s = c.querySelector('.es').value, i = c.querySelector('.ei').value; if (h) cr.headline = h; if (s) cr.sub = s; if (i) cr.imageUrl = i; cr.cta = c.querySelector('.ec').value; await api(`/ads/admin/campaign/${id}/edit`, { creative: cr }); toast('Saved'); go(); }
+  } catch (er) { toast(er.message); }
+});
+document.addEventListener('click', e => { const r = e.target.closest('[data-r]'); if (r) { r.closest('.ed').querySelector('.rs').value = r.dataset.r; } });
+async function rev(m) {
+  const r = await api('/ads/admin/revenue?days=30'), days = Object.keys(r.cashByDay).sort();
+  m.innerHTML = `<div class="kp"><div><span>Cash in (30d)</span><b class="g">${naira(r.cashInKobo)}</b></div><div><span>Earned (delivered)</span><b class="g">${naira(r.earnedKobo)}</b></div><div><span>Live ads</span><b>${r.liveAds}</b></div><div><span>Views</span><b>${nf(r.impressions)}</b></div><div><span>Clicks</span><b>${nf(r.clicks)}</b></div><div><span>CTR</span><b>${r.ctr}%</b></div></div>
+  <div class="card"><div class="nm" style="margin-bottom:6px">Top advertisers</div><table>${r.topAdvertisers.map(a => `<tr><td>@${esc(a.vendorId)}</td><td style="text-align:right" class="g">${naira(a.kobo)}</td></tr>`).join('') || '<tr><td class="d">No payments yet</td></tr>'}</table></div>
+  <div class="card"><div class="nm" style="margin-bottom:6px">Cash in by day</div><table>${days.map(d => `<tr><td>${d}</td><td style="text-align:right">${naira(r.cashByDay[d])}</td></tr>`).join('') || '<tr><td class="d">No data</td></tr>'}</table></div>`;
+}
+async function price(m) {
+  const p = (await api('/ads/config')).pricing;
+  m.innerHTML = `<div class="card"><div class="nm">Rates (₦, per 1,000 views or per click)</div>${Object.keys(p.placements).map(k => `<div class="row" style="margin-top:8px"><div class="grow">${PL[k]} <span class="d">(${p.placements[k].model === 'cpm' ? 'per 1,000 views' : 'per click'})</span></div><input style="width:100px;margin:0" type="number" data-k="${k}" value="${p.placements[k].rateKobo / 100}"><label class="c" style="margin:0"><input type="checkbox" data-e="${k}" ${p.placements[k].enabled ? 'checked' : ''}>on</label></div>`).join('')}
+  <div class="row" style="margin-top:12px"><div class="grow">Min budget ₦</div><input style="width:110px;margin:0" type="number" id="pmn" value="${p.minBudgetKobo / 100}"></div><div class="row" style="margin-top:8px"><div class="grow">Max budget ₦</div><input style="width:110px;margin:0" type="number" id="pmx" value="${p.maxBudgetKobo / 100}"></div><div class="acts"><button class="b" id="psv">Save pricing</button></div></div>`;
+  $('#psv').onclick = async () => { const pl = {}; m.querySelectorAll('[data-k]').forEach(i => { pl[i.dataset.k] = { rateKobo: Math.round(+i.value * 100), enabled: m.querySelector(`[data-e=${i.dataset.k}]`).checked }; }); try { await api('/ads/admin/pricing', { placements: pl, minBudgetKobo: Math.round(+$('#pmn').value * 100), maxBudgetKobo: Math.round(+$('#pmx').value * 100) }); toast('Saved'); } catch (e) { toast(e.message); } };
+}
+function house(m) {
+  m.innerHTML = `<div class="card"><div class="nm">Create a free house / partner ad</div><div class="d">Goes live immediately, no payment.</div>
+  <input id="hv" placeholder="Seller username (vendorId)"><input id="hp" placeholder="Product ID (optional — leave empty for a store ad)"><input id="hh" maxlength="60" placeholder="Headline"><input id="hs" maxlength="60" placeholder="Sub line (e.g. price)"><input id="hi" placeholder="Image URL (https)">
+  <select id="hc"><option>Visit store</option><option>View</option><option>Shop now</option><option>Chat now</option></select>
+  <div class="d">Placements</div>${Object.keys(PL).map(k => `<label class="c"><input type="checkbox" data-p="${k}" ${k === 'home_banner' ? 'checked' : ''}>${PL[k]}</label>`).join('')}
+  <div class="row"><input id="hcc" placeholder="Country code (NG)" style="margin:0"><input id="hst" placeholder="State (optional)" style="margin:0"><input id="hd" type="number" value="7" style="margin:0;width:80px"></div><div class="acts"><button class="b" id="hgo">Create ad</button></div></div>`;
+  $('#hgo').onclick = async () => { try { await api('/ads/admin/house', { vendorId: $('#hv').value, productId: $('#hp').value, kind: $('#hp').value ? 'product' : 'store', days: +$('#hd').value || 7, placements: [...m.querySelectorAll('[data-p]:checked')].map(i => i.dataset.p), creative: { headline: $('#hh').value, sub: $('#hs').value, imageUrl: $('#hi').value, cta: $('#hc').value }, targeting: { cc: $('#hcc').value, state: $('#hst').value } }); toast('Ad created'); tab = 'live'; go(); } catch (e) { toast(e.message); } };
+}
+const RN = { scam: 'Scam', fake_item: 'Fake item', abusive: 'Abusive', harassment: 'Harassment', prohibited: 'Prohibited', spam: 'Spam', other: 'Other' };
+async function reps(m) {
+  const r = await api('/reports/admin'); counts.rep = r.reports.length; tabs();
+  m.innerHTML = r.reports.length ? r.reports.map(x => `<div class="card" data-id="${x.id}" data-region="Everywhere" data-rp="${esc(x.reporter)}" data-tg="${esc(x.target)}"><div class="row"><div class="grow"><div class="nm">${esc(x.type)} · @${esc(x.target)} <span class="tag end">${RN[x.reason] || x.reason}</span></div><div class="d">by @${esc(x.reporter)} · ${new Date(x.createdAt).toLocaleString()} · ${x.targetTotal} report(s) on this user</div></div></div>${x.details ? `<div style="margin-top:8px">${esc(x.details)}</div>` : ''}${x.type === 'chat' ? '<div class="acts"><button class="b" data-th="1" style="flex:1">Open chat thread</button></div>' : ''}<div class="acts"><button class="s" data-q="dismiss">Dismiss</button><button class="s" data-q="warn">Warn user</button><button class="r" data-q="actioned">Action taken</button></div></div>`).join('') : '<div class="d">No open reports.</div>';
+  filt();
+}
+/* ---------- chat thread viewer (marketplace chat, read-only, last 200 messages) ---------- */
+const BACK = '<svg style="cursor:pointer" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>';
+const EMB = parent !== window && parent.AdminOv, LAY = [];
+if (!EMB) window.addEventListener('popstate', () => { const t = LAY.pop(); if (t) t.close(); });
+function layer(id, close) { if (EMB) parent.AdminOv.layer(id, close); else { LAY.push({ id, close }); history.pushState({ l: id }, ''); } }
+function layerDone(id) { if (EMB) parent.AdminOv.layerClosed(id); else { const i = LAY.findIndex(x => x.id === id); if (i > -1) { LAY.splice(i, 1); history.back(); } } }
+const ini = s => String(s || '?').replace(/^@/, '').slice(0, 1).toUpperCase();
+async function openThread(rp, tg) {
+  const ov = document.createElement('div'); ov.id = 'thr'; document.body.appendChild(ov);
+  const close = () => { ov.remove(); };
+  ov.innerHTML = `<div class="th-h"><span data-bk>${BACK}</span><span class="av">${ini(tg)}</span><span class="av b2">${ini(rp)}</span><div><b>${esc(tg)}</b> <span class="d">&amp;</span> <b>${esc(rp)}</b><div class="g" style="font-size:12px">${esc(rp)} reported this chat</div></div></div><div class="th-b" id="thb"><div class="d" style="text-align:center;margin-top:30px">Loading…</div></div>`;
+  ov.querySelector('[data-bk]').onclick = () => history.back();
+  layer('thread', close);
+  try {
+    const r = await api('/reports/admin/thread?a=' + encodeURIComponent(rp) + '&b=' + encodeURIComponent(tg) + '&limit=200'), box = $('#thb'); let day = '';
+    box.innerHTML = r.messages.length ? r.messages.map(z => { const d = new Date(z.ts), ds = d.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' }), mine = String(z.from).toLowerCase() !== String(rp).toLowerCase(); let h = ''; if (ds !== day) { day = ds; h = `<div class="dv">${ds}</div>`; } return h + `<div class="bb ${mine ? 'me' : 'ot'}">${esc(z.text)}<span class="t">${d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span></div>`; }).join('') : '<div class="d" style="text-align:center;margin-top:30px">No messages found for this conversation.</div>';
+    box.scrollTop = box.scrollHeight;
+  } catch (e) { $('#thb').innerHTML = `<div class="d" style="text-align:center;margin-top:30px">${esc(e.message)}</div>`; }
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-th]'); if (!b) return; const c = b.closest('.card'); openThread(c.dataset.rp, c.dataset.tg); });
+document.addEventListener('click', async e => { const b = e.target.closest('[data-q]'); if (!b) return; try { await api('/reports/admin/' + b.closest('.card').dataset.id, { action: b.dataset.q }); toast('Done'); go(); } catch (er) { toast(er.message); } });
+async function vers(m) {
+  const r = await api('/verify/admin?status=pending'); counts.ver = r.requests.length; tabs();
+  m.innerHTML = r.requests.length ? r.requests.map(x => `<div class="card" data-s="${esc(x.seller)}"><div class="nm">@${esc(x.seller)}</div><div class="d">${new Date(x.createdAt).toLocaleString()}</div><div style="margin-top:8px">${esc(x.note)}</div><div class="acts"><button class="b" data-v="approve">Verify</button><button class="r" data-v="reject">Reject</button></div></div>`).join('') : '<div class="d">No pending requests.</div>';
+}
+async function revs(m) {
+  const r = await api('/reviews/admin/list');
+  m.innerHTML = r.reviews.length ? r.reviews.map(x => `<div class="card" data-id="${esc(x.id)}"><div class="nm">${'★'.repeat(x.stars)} @${esc(x.reviewer)} → @${esc(x.seller)} ${x.removed ? '<span class="tag end">removed</span>' : ''}</div><div style="margin-top:6px">${esc(x.text)}</div>${x.removed ? '' : '<div class="acts"><button class="r" data-rm="1">Remove</button></div>'}</div>`).join('') : '<div class="d">No reviews.</div>';
+}
+document.addEventListener('click', async e => {
+  const v = e.target.closest('[data-v]'), rm = e.target.closest('[data-rm]');
+  try {
+    if (v) { await api('/verify/admin/' + v.closest('.card').dataset.s, { action: v.dataset.v }); toast('Done'); go(); }
+    if (rm) { await api('/reviews/admin/' + rm.closest('.card').dataset.id + '/remove', {}); toast('Removed'); go(); }
+  } catch (er) { toast(er.message); }
+});
+
+
+const t0 = new URLSearchParams(location.search).get('tab'); if (t0 && TABS.some(x => x[0] === t0)) tab = t0;
+go();
+</script></body></html>
