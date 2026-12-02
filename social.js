@@ -1829,7 +1829,7 @@ function sendLiveReaction() {
             case 'spSearchOff': spaceSearch(false); break;
             case 'more': spAll = !spAll; renderSpaces(); break;
             case 'invite': invite(); break;
-            case 'ovl': { var ou = el.getAttribute('data-url'); if (ou === 'settings.html' && typeof NexusSettings !== 'undefined') { close(function () { NexusSettings.open(); }); break; } close(function () { if (typeof window.openPageOverlay === 'function') window.openPageOverlay(ou); }); break; }
+            case 'ovl': { var ou = el.getAttribute('data-url'); if (ou === 'settings.html' && typeof NexusSettings !== 'undefined') { NexusSettings.open(); break; } close(function () { if (typeof window.openPageOverlay === 'function') window.openPageOverlay(ou); }); break; }            
             case 'report': reportSheet(); break;
             case 'sheetClose': closeSheet(); break;
             case 'sendReport': sendReport(); break;
@@ -2603,7 +2603,7 @@ function nxMountSwitcher() {
    ============================================================ */
 const NexusSettings = (function () {
     var ICONS = {"user": "<path d=\"M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0\"/><path d=\"M9 10a3 3 0 1 0 6 0a3 3 0 1 0 -6 0\"/><path d=\"M6.168 18.849a4 4 0 0 1 3.832 -2.849h4a4 4 0 0 1 3.834 2.855\"/>", "lock": "<path d=\"M5 13a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-6\"/><path d=\"M11 16a1 1 0 1 0 2 0a1 1 0 0 0 -2 0\"/><path d=\"M8 11v-4a4 4 0 1 1 8 0v4\"/>", "muted": "<path d=\"M9.346 5.353c.21 -.129 .428 -.246 .654 -.353a2 2 0 1 1 4 0a7 7 0 0 1 4 6v3m-1 3h-13a4 4 0 0 0 2 -3v-3a6.996 6.996 0 0 1 1.273 -3.707\"/><path d=\"M9 17v1a3 3 0 0 0 6 0v-1\"/><path d=\"M3 3l18 18\"/>", "sliders": "<path d=\"M12 6a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\"/><path d=\"M4 6l8 0\"/><path d=\"M16 6l4 0\"/><path d=\"M6 12a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\"/><path d=\"M4 12l2 0\"/><path d=\"M10 12l10 0\"/><path d=\"M15 18a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\"/><path d=\"M4 18l11 0\"/><path d=\"M19 18l1 0\"/>", "saver": "<path d=\"M4 6a8 3 0 1 0 16 0a8 3 0 1 0 -16 0\"/><path d=\"M4 6v6a8 3 0 0 0 16 0v-6\"/><path d=\"M4 12v6a8 3 0 0 0 16 0v-6\"/>", "eyeoff": "<path d=\"M10.585 10.587a2 2 0 0 0 2.829 2.828\"/><path d=\"M16.681 16.673a8.717 8.717 0 0 1 -4.681 1.327c-3.6 0 -6.6 -2 -9 -6c1.272 -2.12 2.712 -3.678 4.32 -4.674m2.86 -1.146a9.055 9.055 0 0 1 1.82 -.18c3.6 0 6.6 2 9 6c-.666 1.11 -1.379 2.067 -2.138 2.87\"/><path d=\"M3 3l18 18\"/>", "logout": "<path d=\"M14 8v-2a2 2 0 0 0 -2 -2h-7a2 2 0 0 0 -2 2v12a2 2 0 0 0 2 2h7a2 2 0 0 0 2 -2v-2\"/><path d=\"M9 12h12l-3 -3\"/><path d=\"M18 15l3 -3\"/>", "right": "<path d=\"M9 6l6 6l-6 6\"/>", "left": "<path d=\"M15 6l-6 6l6 6\"/>", "x": "<path d=\"M18 6l-12 12\"/><path d=\"M6 6l12 12\"/>", "search": "<path d=\"M3 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0\"/><path d=\"M21 21l-6 -6\"/>", "check": "<path d=\"M5 12l5 5l10 -10\"/>", "tune": "<path d=\"M16 18a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2m0 -12a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2m-7 12a6 6 0 0 1 6 -6a6 6 0 0 1 -6 -6a6 6 0 0 1 -6 6a6 6 0 0 1 6 6\"/>", "info": "<path d=\"M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0\"/><path d=\"M12 9h.01\"/><path d=\"M11 12h1v4h1\"/>"};
-    var ov = null, stack = ['main'], user = {}, busy = false, mutedTab = 'posts', query = '';
+    var ov = null, watch = null, stack = ['main'], user = {}, busy = false, mutedTab = 'posts', query = '';
 
     function svg(n, s) { return '<svg viewBox="0 0 24 24" width="' + s + '" height="' + s + '" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + (ICONS[n] || '') + '</svg>'; }
     function me() { return (typeof currentUser !== 'undefined' && currentUser) || localStorage.getItem('nexus_user_session') || ''; }
@@ -2622,35 +2622,35 @@ const NexusSettings = (function () {
         if (document.getElementById('nxs-style')) return;
         var st = document.createElement('style'); st.id = 'nxs-style';
         st.textContent = [
-            '#nxSetOv{position:fixed;inset:0;z-index:99999;background:#000;color:#e6edf3;font-family:Inter,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:14px;display:flex;flex-direction:column;transform:translateX(100%);transition:transform .22s ease;overscroll-behavior:contain}',
+            '#nxSetOv{position:fixed;inset:0;z-index:100000;background:#000;color:#e6edf3;font-family:\'Inter\',system-ui,-apple-system,\'Segoe UI\',sans-serif;font-size:14px;font-weight:500;line-height:20px;display:flex;flex-direction:column;transform:translateX(100%);transition:transform .22s ease;overscroll-behavior:contain;-webkit-tap-highlight-color:transparent}',
             '#nxSetOv.open{transform:none}',
             '.nxs-h{display:flex;align-items:center;justify-content:space-between;padding:calc(12px + env(safe-area-inset-top)) 14px 8px;flex:none}',
-            '.nxs-h b{font-size:17px;color:#fff;font-weight:700}',
+            '.nxs-h b{font-size:16px;color:#fff;font-weight:700;line-height:20px}',
             '.nxs-ib{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#8a8b92;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}',
             '.nxs-body{flex:1;overflow-y:auto;padding-bottom:calc(24px + env(safe-area-inset-bottom));-webkit-overflow-scrolling:touch}',
             '.nxs-s{margin:6px 12px 10px;height:40px;border-radius:14px;background:#121212;display:flex;align-items:center;gap:10px;padding:0 14px;color:#7d8590}',
-            '.nxs-s input{flex:1;min-width:0;background:none;border:0;outline:none;color:#fff;font:inherit;font-size:14px}',
-            '.nxs-gl{margin:12px 16px 6px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#7d8590}',
+            '.nxs-s input{flex:1;min-width:0;background:none;border:0;outline:none;color:#fff;font:inherit;font-size:14px;font-weight:500}',
+            '.nxs-gl{margin:10px 20px 6px;font-size:12px;font-weight:700;letter-spacing:.2px;color:#9498a3}',
             '.nxs-g{margin:0 12px 10px;background:#0d0d0d;border-radius:14px;padding:4px 0}',
             '.nxs-r{display:flex;align-items:center;gap:14px;min-height:48px;padding:0 14px;cursor:pointer;-webkit-tap-highlight-color:transparent;border-radius:10px}',
             '.nxs-r:active{background:#121212}',
             '.nxs-r .ic{color:#8a8b92;width:24px;height:24px;flex:none;display:flex;align-items:center;justify-content:center}',
-            '.nxs-r .t{flex:1;min-width:0}.nxs-r .t small{display:block;color:#7d8590;font-size:11.5px;margin-top:2px}',
-            '.nxs-r .v{color:#7d8590;font-size:12.5px;flex:none}',
+            '.nxs-r .t{flex:1;min-width:0}.nxs-r .t small{display:block;color:#9299a3;font-size:12px;font-weight:400;line-height:16px;margin-top:2px}',
+            '.nxs-r .v{color:#9299a3;font-size:13px;font-weight:400;flex:none}',
             '.nxs-r .c{color:#5b616a;flex:none;display:flex}',
             '.nxs-r.danger,.nxs-r.danger .ic{color:#ff4d6d}',
             '.nxs-sw{width:42px;height:24px;border-radius:12px;background:#2a2a2a;position:relative;flex:none;transition:background .15s}',
             '.nxs-sw::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#9299a3;transition:left .15s}',
             '.nxs-sw.on{background:linear-gradient(45deg,#FDE08D,#B8860B)}.nxs-sw.on::after{left:21px;background:#1a1500}',
-            '.nxs-note{margin:6px 18px 14px;color:#8a8b92;font-size:12.5px;line-height:1.5}',
+            '.nxs-note{margin:6px 20px 14px;color:#9299a3;font-size:13px;font-weight:400;line-height:18px}',
             '.nxs-seg{display:flex;gap:8px;margin:6px 12px 10px}',
-            '.nxs-seg div{flex:1;height:38px;border-radius:14px;background:#121212;color:#d8d8d8;font-weight:600;font-size:13px;display:flex;align-items:center;justify-content:center;cursor:pointer}',
+            '.nxs-seg div{flex:1;height:38px;border-radius:14px;background:#121212;color:#d8d8d8;font-weight:500;font-size:14px;display:flex;align-items:center;justify-content:center;cursor:pointer}',
             '.nxs-seg .on{color:#fde08d;box-shadow:inset 4px 4px 9px #000,inset -3px -3px 8px #1b1b1b}',
             '.nxs-u{display:flex;align-items:center;gap:12px;min-height:54px;padding:0 14px}',
             '.nxs-u img{width:36px;height:36px;border-radius:50%;object-fit:cover;background:#121212;flex:none}',
-            '.nxs-u b{flex:1;min-width:0;font-weight:600;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
-            '.nxs-btn{height:34px;padding:0 14px;border-radius:12px;background:#121212;color:#fde08d;font-weight:700;font-size:12.5px;border:0;cursor:pointer;flex:none}',
-            '.nxs-empty{text-align:center;color:#7d8590;padding:34px 20px;font-size:13.5px}'
+            '.nxs-u b{flex:1;min-width:0;font-weight:500;color:#e6edf3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
+            '.nxs-btn{height:34px;padding:0 14px;border-radius:12px;background:#121212;color:#fde08d;font-weight:500;font-size:14px;font-family:inherit;border:0;cursor:pointer;flex:none}',
+            '.nxs-empty{text-align:center;color:#9299a3;padding:34px 20px;font-size:13px;font-weight:400;line-height:18px}'
         ].join('\n');
         document.head.appendChild(st);
     }
@@ -2663,7 +2663,7 @@ const NexusSettings = (function () {
             (o.sw ? '<span class="nxs-sw' + (o.on ? ' on' : '') + '"></span>' : ((o.value != null ? '<span class="v">' + esc(o.value) + '</span>' : '') + (o.noChev ? '' : '<span class="c">' + svg('right', 16) + '</span>'))) + '</div>';
     }
     function header(title, back) {
-        return '<div class="nxs-h"><button class="nxs-ib" data-act="' + (back ? 'back' : 'close') + '" aria-label="' + (back ? 'Back' : 'Close') + '">' + svg(back ? 'left' : 'left', 24) + '</button><b>' + esc(title) + '</b><button class="nxs-ib" data-act="close" aria-label="Close">' + svg('x', 22) + '</button></div>';
+        return '<div class="nxs-h"><button class="nxs-ib" data-act="' + (back ? 'back' : 'close') + '" aria-label="Back">' + svg('left', 24) + '</button><b>' + esc(title) + '</b><span class="nxs-ib" aria-hidden="true"></span></div>';
     }
     function mainScreen() {
         var mc = muted('posts').length + muted('stories').length;
@@ -2676,7 +2676,6 @@ const NexusSettings = (function () {
             '<div class="nxs-gl">Preferences</div><div class="nxs-g">' +
                 row({ act: 'content', icon: 'sliders', label: 'Content preferences' }) +
                 row({ act: 'saver', icon: 'saver', label: 'Data saver', sub: 'Smaller photos to use less data', sw: true, on: saverOn() }) + '</div>' +
-            '<div class="nxs-g" style="margin-top:14px">' + row({ act: 'logout', icon: 'logout', label: 'Log out', cls: 'danger', noChev: true }) + '</div>' +
             '<div class="nxs-empty" id="nxsNone" style="display:none">No settings found</div></div></div>';
     }
     function privacyScreen() {
@@ -2769,7 +2768,12 @@ const NexusSettings = (function () {
         switch (el.getAttribute('data-act')) {
             case 'close': close(); break;
             case 'back': back(); break;
-            case 'personal': close(); setTimeout(function () { try { if (window.NexusRouter && NexusRouter.navigateTo) NexusRouter.navigateTo('me.html?edit=1'); else location.href = 'me.html?edit=1'; } catch (x) { location.href = 'me.html?edit=1'; } }, 200); break;
+            case 'personal': {
+                close();
+                var goEdit = function () { try { if (window.NexusRouter && NexusRouter.navigateTo) NexusRouter.navigateTo('me.html?edit=1'); else location.href = 'me.html?edit=1'; } catch (x) { location.href = 'me.html?edit=1'; } };
+                if (window.NexusMenu && NexusMenu.close) NexusMenu.close(goEdit); else goEdit();
+                break;
+            }
             case 'privacy': go('privacy'); break;
             case 'togglePrivate': setPrivate(!isPrivate()); break;
             case 'muted': go('muted'); break;
@@ -2787,27 +2791,31 @@ const NexusSettings = (function () {
                 if (typeof nxScheduleRender === 'function') nxScheduleRender();
                 toast(on ? 'Data saver is on' : 'Data saver is off'); break;
             }
-            case 'logout': close(); setTimeout(function () {
-                var a = document.querySelector('a.nxm-r[onclick*="logoutUser"]');      // the drawer's own Log out link (real click event)
-                if (a) a.click(); else if (typeof logoutUser === 'function') logoutUser({ preventDefault: function () {}, stopPropagation: function () {} });
-            }, 150); break;
         }
     }
 
     // ---------- open / close ----------
     function open() {
         css();
+        if (watch) { watch.disconnect(); watch = null; }
         if (ov) { ov.remove(); ov = null; }
         stack = ['main']; query = ''; mutedTab = 'posts'; user = {};
         ov = document.createElement('div'); ov.id = 'nxSetOv'; ov.addEventListener('click', onClick);
         document.body.appendChild(ov); paint();
-        requestAnimationFrame(function () { requestAnimationFrame(function () { ov.classList.add('open'); }); });
+        requestAnimationFrame(function () { requestAnimationFrame(function () { if (ov) ov.classList.add('open'); }); });
+        // The menu stays open underneath (nothing to wait for = instant). When the phone's Back button closes the menu, this closes with it.
+        var menu = document.getElementById('nxMenu');
+        if (menu && menu.classList.contains('open') && window.MutationObserver) {
+            watch = new MutationObserver(function () { if (!menu.classList.contains('open')) close(); });
+            watch.observe(menu, { attributes: true, attributeFilter: ['class'] });
+        }
         // fresh data (shown instantly from the saved copy first)
         try {
             db.collection('users').doc(me()).get().then(function (s) { if (s && s.exists && ov) { user = s.data() || {}; paint(); } }).catch(function () {});
         } catch (e) { /* offline */ }
     }
     function close() {
+        if (watch) { watch.disconnect(); watch = null; }
         if (!ov) return; var o = ov; o.classList.remove('open'); ov = null;
         setTimeout(function () { o.remove(); }, 230);
     }
