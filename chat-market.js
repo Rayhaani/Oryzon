@@ -441,7 +441,10 @@ ${Object.keys(vd).filter(function (k) { return !/^(storeName|businessType|busine
       }).then(function () {
         if (esc2) {
           roomRef().set({ botActive: false }, { merge: true });
-          fetch(PUSH_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: bot.vendor, title: '⚠️ A customer needs you', body: String(text).slice(0, 80), data: { url: location.href } }) }).catch(function () {});
+         var pu = null; try { pu = firebase.auth().currentUser; } catch (e) {}
+          if (pu) pu.getIdToken().then(function (pt) {
+            return fetch(PUSH_URL, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + pt }, body: JSON.stringify({ username: bot.vendor, title: '⚠️ A customer needs you', body: String(text).slice(0, 80), data: { url: location.href } }) });
+          }).catch(function () {});
         }
       });
     }).catch(function (e) { console.error('Market AI failed:', e && e.message); })
