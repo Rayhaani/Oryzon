@@ -24,6 +24,10 @@
   }
   function localTxt(cents, cur) { var fx = (CONF && CONF.fx) || {}; cur = cur || myCur(); return cur === 'USD' || !fx[cur] ? '' : '≈ ' + fmtC(Math.round(cents * fx[cur]), cur); }
   function nfmt(n) { return Math.round(n || 0).toLocaleString(); }
+  var CURS = [['AED','UAE Dirham','AE'],['ARS','Argentine Peso','AR'],['AUD','Australian Dollar','AU'],['BDT','Bangladeshi Taka','BD'],['BGN','Bulgarian Lev','BG'],['BHD','Bahraini Dinar','BH'],['BRL','Brazilian Real','BR'],['CAD','Canadian Dollar','CA'],['CHF','Swiss Franc','CH'],['CLP','Chilean Peso','CL'],['CNY','Chinese Yuan','CN'],['COP','Colombian Peso','CO'],['CZK','Czech Koruna','CZ'],['DKK','Danish Krone','DK'],['DZD','Algerian Dinar','DZ'],['EGP','Egyptian Pound','EG'],['ETB','Ethiopian Birr','ET'],['EUR','Euro','EU'],['GBP','British Pound','GB'],['GHS','Ghanaian Cedi','GH'],['HKD','Hong Kong Dollar','HK'],['HUF','Hungarian Forint','HU'],['IDR','Indonesian Rupiah','ID'],['ILS','Israeli Shekel','IL'],['INR','Indian Rupee','IN'],['JPY','Japanese Yen','JP'],['KES','Kenyan Shilling','KE'],['KRW','South Korean Won','KR'],['KWD','Kuwaiti Dinar','KW'],['MAD','Moroccan Dirham','MA'],['MXN','Mexican Peso','MX'],['MYR','Malaysian Ringgit','MY'],['NGN','Nigerian Naira','NG'],['NOK','Norwegian Krone','NO'],['NZD','New Zealand Dollar','NZ'],['PEN','Peruvian Sol','PE'],['PHP','Philippine Peso','PH'],['PKR','Pakistani Rupee','PK'],['PLN','Polish Zloty','PL'],['QAR','Qatari Riyal','QA'],['RON','Romanian Leu','RO'],['RWF','Rwandan Franc','RW'],['SAR','Saudi Riyal','SA'],['SEK','Swedish Krona','SE'],['SGD','Singapore Dollar','SG'],['THB','Thai Baht','TH'],['TND','Tunisian Dinar','TN'],['TRY','Turkish Lira','TR'],['TWD','Taiwan Dollar','TW'],['TZS','Tanzanian Shilling','TZ'],['UAH','Ukrainian Hryvnia','UA'],['UGX','Ugandan Shilling','UG'],['USD','US Dollar','US'],['VND','Vietnamese Dong','VN'],['XAF','Central African CFA Franc',''],['XOF','West African CFA Franc',''],['ZAR','South African Rand','ZA']];
+  function curList(q) { var fx = (CONF && CONF.fx) || {}; q = (q || '').trim().toLowerCase(); return CURS.filter(function (c) { return (c[0] === 'USD' || fx[c[0]]) && (!q || c[0].toLowerCase().indexOf(q) > -1 || c[1].toLowerCase().indexOf(q) > -1); }).sort(function (a, b) { return a[0] < b[0] ? -1 : 1; }); }
+  function curSym(c) { try { var p = new Intl.NumberFormat('en', { style: 'currency', currency: c, currencyDisplay: 'narrowSymbol' }).formatToParts(0); for (var i = 0; i < p.length; i++) if (p[i].type === 'currency') return p[i].value; } catch (e) {} return c; }
+  function flag(cc) { return cc ? String.fromCodePoint.apply(null, cc.split('').map(function (x) { return 127397 + x.charCodeAt(0); })) : '🌍'; }
   function $(s, r) { return (r || document).querySelector(s); }
 
   /* ---------------- auth + api ---------------- */
@@ -220,8 +224,8 @@
       }).join('');
       var bp = budgetToPos(P.budgetUsd, mn, mx), e = estimate();
       b.innerHTML = stepsBar(3) + '<div class="ma-pd"><div class="ma-lb">Where your ad appears</div>' + rows +
-        '<div class="ma-dr" style="margin-top:14px"><span>Total budget</span><b class="ma-gold" id="ma-bv" style="font-size:18px">' + usd(P.budgetUsd * 100) + '</b></div><div class="ma-s" id="ma-bl" style="text-align:right;margin:-4px 0 6px">' + localTxt(P.budgetUsd * 100) + '</div><input type="range" class="ma-rg" id="ma-br" min="0" max="100" step="1" value="' + bp + '" style="--p:' + bp + '%">' +
-        '<div class="ma-tk"><span>' + usd(mn * 100) + '</span><span>$50</span><span>$250</span><span>' + usd(mx * 100) + '</span></div>' +
+         '<div class="mb-row"><span class="mb-l">Total budget</span><div class="mb-v" id="mb-v"><b class="ma-gold" id="ma-bv">' + usd(P.budgetUsd * 100) + '</b><button type="button" class="mb-sb" id="mb-open" aria-label="Search currency"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.5)" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></button></div><div class="mb-bar" id="mb-bar" style="display:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><input type="text" id="mb-in" placeholder="Search currency" autocomplete="off"><button type="button" id="mb-x" aria-label="Clear"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 6L6 18M6 6l12 12"/></svg></button></div></div><div class="ma-s" id="ma-bl" style="text-align:right;margin:2px 0 6px">' + localTxt(P.budgetUsd * 100) + '</div><div class="mb-dd" id="mb-dd" style="display:none"></div><input type="range" class="ma-rg" id="ma-br" min="0" max="100" step="1" value="' + bp + '" style="--p:' + bp + '%">' +
+         '<div class="ma-tk"><span>' + usd(mn * 100) + '</span><span>$50</span><span>$250</span><span>' + usd(mx * 100) + '</span></div>' +
         '<div class="ma-dr" style="margin-top:8px"><span>Duration</span><b id="ma-dv">' + P.days + ' day' + (P.days > 1 ? 's' : '') + '</b></div><input type="range" class="ma-rg" id="ma-dr" min="' + pr.minDays + '" max="' + pr.maxDays + '" step="1" value="' + P.days + '" style="--p:' + ((P.days - pr.minDays) / (pr.maxDays - pr.minDays) * 100) + '%">' +
         '<div class="ma-card" style="margin-top:12px"><div class="ma-kv"><span class="dim">Estimated views</span><b id="ma-ev">' + nfmt(e.v1) + ' – ' + nfmt(e.v2) + '</b></div><div class="ma-kv"><span class="dim">Estimated clicks</span><b id="ma-ec">' + nfmt(e.c1) + ' – ' + nfmt(e.c2) + '</b></div></div>' +
         '<div class="ma-note" style="margin-top:8px">Estimates use typical click rates and are not a promise. You pay only for real views and clicks. When the budget is used up, the ad stops. Unspent money goes back to your Ad credit.</div></div>';
@@ -230,6 +234,23 @@
       b.onclick = function (ev) { var r = ev.target.closest('.ma-pl'); if (!r) return; var k = r.dataset.k, i = P.placements.indexOf(k); if (i > -1) { if (P.placements.length === 1) { toast('Keep at least one placement'); return; } P.placements.splice(i, 1); } else P.placements.push(k); r.classList.toggle('on'); r.querySelector('.ma-ck').textContent = i > -1 ? '' : '✓'; upd(); };
       $('#ma-br', b).oninput = function () { P.budgetUsd = posToBudget(+this.value, mn, mx); this.style.setProperty('--p', this.value + '%'); $('#ma-bv', b).textContent = usd(P.budgetUsd * 100); $('#ma-bl', b).textContent = localTxt(P.budgetUsd * 100); upd(); };
       $('#ma-dr', b).oninput = function () { P.days = +this.value; this.style.setProperty('--p', ((P.days - pr.minDays) / (pr.maxDays - pr.minDays) * 100) + '%'); $('#ma-dv', b).textContent = P.days + ' day' + (P.days > 1 ? 's' : ''); };
+             (function () {
+        var row = $('#mb-v', b), bar = $('#mb-bar', b), inp = $('#mb-in', b), dd = $('#mb-dd', b);
+        function list() {
+          var cur = P.cur || myCur();
+          dd.innerHTML = curList(inp.value).map(function (c) { return '<div class="mb-it' + (c[0] === cur ? ' on' : '') + '" data-cur="' + c[0] + '"><span class="f">' + flag(c[2]) + '</span><b>' + c[0] + '</b><span class="n">' + esc(c[1]) + '</span><span class="s">' + esc(curSym(c[0])) + '</span></div>'; }).join('') || '<div class="ma-note" style="padding:14px">No currency found</div>';
+          dd.style.display = 'block';
+        }
+        function close() { bar.style.display = 'none'; dd.style.display = 'none'; row.style.display = ''; inp.value = ''; }
+        $('#mb-open', b).onclick = function () { row.style.display = 'none'; bar.style.display = 'flex'; inp.focus(); list(); };
+        $('#mb-x', b).onclick = close;
+        inp.oninput = list;
+        dd.onclick = function (e) {
+          var it = e.target.closest('[data-cur]'); if (!it) return;
+          P.cur = it.dataset.cur; try { localStorage.setItem('mk_ads_cur', P.cur); } catch (x) {}
+          $('#ma-bl', b).textContent = localTxt(P.budgetUsd * 100, P.cur); close();
+        };
+      })();
       $('#ma-go', root).onclick = function () { if (!P.placements.length) { toast('Choose a placement'); return; } step(4); };
     }).catch(function () { b.innerHTML = '<div class="ma-pd"><div class="ma-note">Could not load prices. Check your connection and try again.</div></div>'; });
   }
