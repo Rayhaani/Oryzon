@@ -4957,9 +4957,10 @@ ${vendorInfo}${learningExamples}`;
                 await db.collection('vendorChats').doc(chatDocId).set({ botActive: false }, { merge: true });
                 botActive = false;
                 updateBotToggleUI();
-                fetch('https://oryzon-backend-ed1q.onrender.com/send-push', {
+               const pushToken = firebase.auth().currentUser ? await firebase.auth().currentUser.getIdToken() : null;
+                if (pushToken) fetch('https://oryzon-backend-ed1q.onrender.com/send-push', {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${pushToken}` },
                     body: JSON.stringify({
                         username: vendorId,
                         title: '⚠️ Customer yana bukatar ka',
