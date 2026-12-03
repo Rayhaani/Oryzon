@@ -187,12 +187,14 @@
   /* o = {tabs:[[key,label],…], back:'fnName()', settings:'fnName()'|null, add:'fnName()', switchTab:'fnName', online:'fnName()'|null, completionLabel:'completion'} */
   NX.mbShellHTML = function (o) {
     var tabs = o.tabs.map(function (t, i) { return '<button class="mb6-tab' + (i === 0 ? ' active' : '') + '" onclick="' + o.switchTab + '(\'' + t[0] + '\')" id="mb-tab-' + t[0] + '">' + t[1] + '</button>'; }).join('');
-    return '<div class="mb6-top"><div class="mb6-head"><button class="mb6-back" onclick="' + o.back + '" aria-label="Back">' + ICO_BACK + '</button><span id="mb6-av-slot" style="display:flex;"></span>' +
-      '<div class="mb6-id"><div class="mb6-name-row"><div class="mb6-name" id="mb-business-name">My Business</div><span id="mb-plan-badge" class="mb6-plan">FREE</span></div><div class="mb6-sub" id="mb6-sub">Your business</div></div>' +
-      (o.settings ? '<button class="mb6-ic" onclick="' + o.settings + '" aria-label="Settings">' + ICO_GEAR + '</button>' : '') +
-      '<button id="mb-header-publish-btn" class="mb6-ic" onclick="' + o.add + '" aria-label="Add">' + ICO_PLUS + '</button></div>' +
-      '<div class="mb6-strip"><div class="mb6-stats"><span><span class="mb6-star">★</span> <span id="mb-badge-rating">—</span></span><i></i><span><span id="mb-badge-completion">0%</span> ' + (o.completionLabel || 'completion') + '</span></div>' +
-      '<button id="mb6-online" class="mb6-online" onclick="' + (o.online || '') + '" aria-pressed="false"><i></i><span id="mb6-online-t">Offline</span></button></div>' +
+        return '<div class="mb6-top"><div class="mb6-head"><button class="mb6-back" onclick="' + o.back + '" aria-label="Back">' + ICO_BACK + '</button><div class="mb6-acts">' +
+      '<button id="mb-header-publish-btn" class="mb6-ic" onclick="' + o.add + '" aria-label="Add">' + ICO_PLUS + '</button>' +
+      (o.settings ? '<button class="mb6-ic" onclick="' + o.settings + '" aria-label="Settings">' + ICO_GEAR + '</button>' : '') + '</div></div>' +
+      '<div class="mb6-hero"><span id="mb6-av-slot"></span>' +
+      '<div class="mb6-name-row"><div class="mb6-name" id="mb-business-name">My Business</div><span id="mb-plan-badge" class="mb6-plan">FREE</span></div>' +
+      '<div class="mb6-sub"><span id="mb6-sub">Your business</span><span>·</span><span class="mb6-star">★</span><span id="mb-badge-rating">—</span></div>' +
+      '<button id="mb6-online" class="mb6-online" onclick="' + (o.online || '') + '" aria-pressed="false"><span id="mb6-online-t">Offline</span><span class="mb6-swt"><i></i></span><span class="mb6-hint"></span></button>' +
+      '<div class="mb6-prog">' + '<span class="mb6-seg"><i></i></span>'.repeat(5) + '<span class="t"><span id="mb-badge-completion">0%</span> ' + (o.completionLabel || 'completion') + '</span></div></div>' +
       '<div class="mb6-tabs" id="mb6-tabs">' + tabs + '</div></div>';
   };
   NX.statCard = function (icon, idAttr, label) {
