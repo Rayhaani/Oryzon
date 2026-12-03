@@ -174,10 +174,11 @@
     var o = document.getElementById('my-business-overlay'), body = o.querySelector('#mb-body'), v = bz.v, name = v.storeName || me();
     document.getElementById('mb-business-name').textContent = name;
     document.getElementById('mb6-sub').textContent = bz.products.length + ' product' + (bz.products.length === 1 ? '' : 's') + ' · Marketplace';
-    var slot = document.getElementById('mb6-av-slot'); slot.innerHTML = NX.avatar({ url: v.logoUrl || '', size: 40, un: v.logoUrl ? '' : me() }); NX.fillAvatars(slot, userPic);
+    var slot = document.getElementById('mb6-av-slot'); slot.innerHTML = NX.avatar({ url: v.logoUrl || '', size: 84, un: v.logoUrl ? '' : me() }); NX.fillAvatars(slot, userPic);
     var avg = bz.reviews.length ? (bz.reviews.reduce(function (a, r) { return a + (Number(r.rating) || 0); }, 0) / bz.reviews.length).toFixed(1) : '—';
     document.getElementById('mb-badge-rating').textContent = avg;
     var H = health(); document.getElementById('mb-badge-completion').textContent = H.pct + '%';
+   document.querySelectorAll('#my-business-overlay .mb6-seg i').forEach(function (s, i) { s.style.width = Math.max(0, Math.min(100, (H.pct - i * 20) / 20 * 100)) + '%'; });
     var on = v.online !== false; var ob = document.getElementById('mb6-online'); ob.classList.toggle('on', on); ob.setAttribute('aria-pressed', on); document.getElementById('mb6-online-t').textContent = on ? 'Online' : 'Offline';
     o.querySelectorAll('.mb6-tab').forEach(function (t) { t.classList.toggle('active', t.id === 'mb-tab-' + bz.tab); });
     PANELS[bz.tab](body, H);
