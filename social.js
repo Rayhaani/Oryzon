@@ -2601,9 +2601,22 @@ function nxMountSwitcher() {
      Content preferences→ Tune your feed + hidden posts
      Data saver         → nx_data_saver (smaller photos)
    ============================================================ */
+// DATA SAVER (real): while it is ON, every feed photo uses its small thumbnail (/thumbs/…webp) instead of the medium one.
+// nexus-core.js builds the photo URLs with npMediumUrl(); this wraps it once.
+window.nxDataSaver = function () { try { return localStorage.getItem('nx_data_saver') === '1'; } catch (e) { return false; } };
+(function () {
+    var orig = window.npMediumUrl;
+    if (typeof orig !== 'function' || orig.__nxSaver) return;
+    var wrapped = function (u) {
+        try { if (window.nxDataSaver() && typeof window.npThumbUrl === 'function') { var s = window.npThumbUrl(u); if (s) return s; } } catch (e) { /* use the normal photo */ }
+        return orig(u);
+    };
+    wrapped.__nxSaver = true; window.npMediumUrl = wrapped;
+})();
+
 const NexusSettings = (function () {
     var ICONS = {"user": "<path d=\"M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0\"/><path d=\"M9 10a3 3 0 1 0 6 0a3 3 0 1 0 -6 0\"/><path d=\"M6.168 18.849a4 4 0 0 1 3.832 -2.849h4a4 4 0 0 1 3.834 2.855\"/>", "lock": "<path d=\"M5 13a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-6\"/><path d=\"M11 16a1 1 0 1 0 2 0a1 1 0 0 0 -2 0\"/><path d=\"M8 11v-4a4 4 0 1 1 8 0v4\"/>", "muted": "<path d=\"M9.346 5.353c.21 -.129 .428 -.246 .654 -.353a2 2 0 1 1 4 0a7 7 0 0 1 4 6v3m-1 3h-13a4 4 0 0 0 2 -3v-3a6.996 6.996 0 0 1 1.273 -3.707\"/><path d=\"M9 17v1a3 3 0 0 0 6 0v-1\"/><path d=\"M3 3l18 18\"/>", "sliders": "<path d=\"M12 6a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\"/><path d=\"M4 6l8 0\"/><path d=\"M16 6l4 0\"/><path d=\"M6 12a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\"/><path d=\"M4 12l2 0\"/><path d=\"M10 12l10 0\"/><path d=\"M15 18a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\"/><path d=\"M4 18l11 0\"/><path d=\"M19 18l1 0\"/>", "saver": "<path d=\"M4 6a8 3 0 1 0 16 0a8 3 0 1 0 -16 0\"/><path d=\"M4 6v6a8 3 0 0 0 16 0v-6\"/><path d=\"M4 12v6a8 3 0 0 0 16 0v-6\"/>", "eyeoff": "<path d=\"M10.585 10.587a2 2 0 0 0 2.829 2.828\"/><path d=\"M16.681 16.673a8.717 8.717 0 0 1 -4.681 1.327c-3.6 0 -6.6 -2 -9 -6c1.272 -2.12 2.712 -3.678 4.32 -4.674m2.86 -1.146a9.055 9.055 0 0 1 1.82 -.18c3.6 0 6.6 2 9 6c-.666 1.11 -1.379 2.067 -2.138 2.87\"/><path d=\"M3 3l18 18\"/>", "logout": "<path d=\"M14 8v-2a2 2 0 0 0 -2 -2h-7a2 2 0 0 0 -2 2v12a2 2 0 0 0 2 2h7a2 2 0 0 0 2 -2v-2\"/><path d=\"M9 12h12l-3 -3\"/><path d=\"M18 15l3 -3\"/>", "right": "<path d=\"M9 6l6 6l-6 6\"/>", "left": "<path d=\"M15 6l-6 6l6 6\"/>", "x": "<path d=\"M18 6l-12 12\"/><path d=\"M6 6l12 12\"/>", "search": "<path d=\"M3 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0\"/><path d=\"M21 21l-6 -6\"/>", "check": "<path d=\"M5 12l5 5l10 -10\"/>", "tune": "<path d=\"M16 18a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2m0 -12a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2m-7 12a6 6 0 0 1 6 -6a6 6 0 0 1 -6 -6a6 6 0 0 1 -6 6a6 6 0 0 1 6 6\"/>", "info": "<path d=\"M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0\"/><path d=\"M12 9h.01\"/><path d=\"M11 12h1v4h1\"/>"};
-    var ov = null, watch = null, stack = ['main'], user = {}, busy = false, mutedTab = 'posts', query = '';
+    var ov = null, watch = null, stack = ['main'], user = {}, busy = false, mutedTab = 'posts', query = '', searchOpen = false, dirty = false;
 
     function svg(n, s) { return '<svg viewBox="0 0 24 24" width="' + s + '" height="' + s + '" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + (ICONS[n] || '') + '</svg>'; }
     function me() { return (typeof currentUser !== 'undefined' && currentUser) || localStorage.getItem('nexus_user_session') || ''; }
@@ -2650,7 +2663,17 @@ const NexusSettings = (function () {
             '.nxs-u img{width:36px;height:36px;border-radius:50%;object-fit:cover;background:#121212;flex:none}',
             '.nxs-u b{flex:1;min-width:0;font-weight:500;color:#e6edf3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
             '.nxs-btn{height:34px;padding:0 14px;border-radius:12px;background:#121212;color:#fde08d;font-weight:500;font-size:14px;font-family:inherit;border:0;cursor:pointer;flex:none}',
-            '.nxs-empty{text-align:center;color:#9299a3;padding:34px 20px;font-size:13px;font-weight:400;line-height:18px}'
+            '.nxs-empty{text-align:center;color:#9299a3;padding:34px 20px;font-size:13px;font-weight:400;line-height:18px}',
+            '.nxs-f{padding:10px 14px 4px}',
+            '.nxs-f label{display:block;font-size:12px;font-weight:700;letter-spacing:.2px;color:#9498a3;margin-bottom:6px}',
+            '.nxs-fr{display:flex;gap:8px}',
+            '.nxs-in{flex:1;min-width:0;width:100%;height:42px;border-radius:12px;background:#121212;border:0;outline:none;color:#fff;font:inherit;font-size:14px;font-weight:500;padding:0 12px;box-sizing:border-box;color-scheme:dark}',
+            '.nxs-sel{flex:none;width:104px;height:42px;border-radius:12px;background:#121212;border:0;outline:none;color:#d8d8d8;font:inherit;font-size:13px;font-weight:500;padding:0 8px;box-sizing:border-box}',
+            '.nxs-ro{display:flex;align-items:center;justify-content:space-between;min-height:48px;padding:0 14px}',
+            '.nxs-ro span:last-child{color:#9299a3;font-size:13px;font-weight:400}',
+            '.nxs-save{margin:14px 12px 0;height:48px;border-radius:30px;background:linear-gradient(45deg,#FDE08D,#B8860B);color:#000;font-weight:700;font-size:15px;border:0;width:calc(100% - 24px);font-family:inherit;cursor:pointer}',
+            '.nxs-save[disabled]{opacity:.35;cursor:default}',
+            '.nxs-ib.on{color:#fde08d}'
         ].join('\n');
         document.head.appendChild(st);
     }
@@ -2662,13 +2685,14 @@ const NexusSettings = (function () {
             '<span class="ic">' + svg(o.icon, 22) + '</span><span class="t">' + esc(o.label) + (o.sub ? '<small>' + esc(o.sub) + '</small>' : '') + '</span>' +
             (o.sw ? '<span class="nxs-sw' + (o.on ? ' on' : '') + '"></span>' : ((o.value != null ? '<span class="v">' + esc(o.value) + '</span>' : '') + (o.noChev ? '' : '<span class="c">' + svg('right', 16) + '</span>'))) + '</div>';
     }
-    function header(title, back) {
-        return '<div class="nxs-h"><button class="nxs-ib" data-act="' + (back ? 'back' : 'close') + '" aria-label="Back">' + svg('left', 24) + '</button><b>' + esc(title) + '</b><span class="nxs-ib" aria-hidden="true"></span></div>';
+    function header(title, back, search) {
+        return '<div class="nxs-h"><button class="nxs-ib" data-act="' + (back ? 'back' : 'close') + '" aria-label="Back">' + svg('left', 24) + '</button><b>' + esc(title) + '</b>' +
+            (search ? '<button class="nxs-ib' + (searchOpen ? ' on' : '') + '" data-act="toggleSearch" aria-label="Search settings">' + svg('search', 22) + '</button>' : '<span class="nxs-ib" aria-hidden="true"></span>') + '</div>';
     }
     function mainScreen() {
         var mc = muted('posts').length + muted('stories').length;
-        return header('Settings & privacy') +
-            '<div class="nxs-body"><div class="nxs-s">' + svg('search', 18) + '<input id="nxsQ" type="text" placeholder="Search settings" autocomplete="off" value="' + esc(query) + '"></div><div id="nxsList">' +
+        return header('Settings & privacy', false, true) +
+            '<div class="nxs-body"><div class="nxs-s" id="nxsBar" style="' + (searchOpen ? '' : 'display:none') + '">' + svg('search', 18) + '<input id="nxsQ" type="text" placeholder="Search settings" autocomplete="off" value="' + esc(query) + '"></div><div id="nxsList">' +
             '<div class="nxs-gl">Account</div><div class="nxs-g">' + row({ act: 'personal', icon: 'user', label: 'Personal details' }) + '</div>' +
             '<div class="nxs-gl">Privacy</div><div class="nxs-g">' +
                 row({ act: 'privacy', icon: 'lock', label: 'Account privacy', value: isPrivate() ? 'Private' : 'Public' }) +
@@ -2703,7 +2727,28 @@ const NexusSettings = (function () {
             row({ act: 'resetHidden', icon: 'eyeoff', label: 'Hidden posts', sub: hc ? 'Tap to show them again' : 'You have not hidden any posts', value: hc ? String(hc) : '', noChev: !hc }) +
             '</div></div>';
     }
-    function screenHtml(id) { return id === 'privacy' ? privacyScreen() : id === 'muted' ? mutedScreen() : id === 'content' ? contentScreen() : mainScreen(); }
+    function visSel(id, val) {
+        return '<select class="nxs-sel" id="' + id + '" aria-label="Who can see this">' + [['public', 'Public'], ['friends', 'Friends'], ['me', 'Only me']].map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === val ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select>';
+    }
+    function personalScreen() {
+        var fp = user.fieldPrivacy || {};
+        function inp(id, type, val, ph, max) { return '<input class="nxs-in" id="' + id + '" type="' + type + '" value="' + esc(val || '') + '" placeholder="' + esc(ph || '') + '" maxlength="' + (max || 80) + '" autocomplete="off">'; }
+        return header('Personal details', true) + '<div class="nxs-body">' +
+            '<div class="nxs-gl">Your account</div><div class="nxs-g">' +
+                '<div class="nxs-ro"><span>Name</span><span>' + esc(user.fullName || me()) + '</span></div>' +
+                '<div class="nxs-ro"><span>Username</span><span>@' + esc(me()) + '</span></div></div>' +
+            '<div class="nxs-gl">Contact and birthday</div><div class="nxs-g">' +
+                '<div class="nxs-f"><label for="nxpEmail">Email</label><div class="nxs-fr">' + inp('nxpEmail', 'email', user.contactEmail, 'name@email.com', 100) + visSel('nxpVisEmail', fp.contactEmail || 'me') + '</div></div>' +
+                '<div class="nxs-f"><label for="nxpPhone">Phone</label><div class="nxs-fr">' + inp('nxpPhone', 'tel', user.contactPhone, '+234 800 000 0000', 25) + visSel('nxpVisPhone', fp.contactPhone || 'me') + '</div></div>' +
+                '<div class="nxs-f" style="padding-bottom:10px"><label for="nxpBirthday">Birthday</label><div class="nxs-fr">' + inp('nxpBirthday', 'date', user.birthday, '', 10) + visSel('nxpVisBirthday', fp.birthday || 'friends') + '</div></div></div>' +
+            '<div class="nxs-gl">About you</div><div class="nxs-g">' +
+                '<div class="nxs-f"><label for="nxpCity">City</label>' + inp('nxpCity', 'text', user.city, 'e.g. London', 60) + '</div>' +
+                '<div class="nxs-f"><label for="nxpHometown">Hometown</label>' + inp('nxpHometown', 'text', user.hometown, 'e.g. Kano', 60) + '</div>' +
+                '<div class="nxs-f" style="padding-bottom:10px"><label for="nxpLanguages">Languages</label>' + inp('nxpLanguages', 'text', user.languages, 'e.g. Hausa, English', 80) + '</div></div>' +
+            '<button class="nxs-save" id="nxpSave" data-act="savePersonal" disabled>Save</button>' +
+            '<div class="nxs-note">Photo, bio and links are edited from your profile.</div></div>';
+    }
+    function screenHtml(id) { return id === 'privacy' ? privacyScreen() : id === 'muted' ? mutedScreen() : id === 'content' ? contentScreen() : id === 'personal' ? personalScreen() : mainScreen(); }
     function paint() {
         if (!ov) return;
         var id = stack[stack.length - 1];
@@ -2712,6 +2757,11 @@ const NexusSettings = (function () {
             var q = ov.querySelector('#nxsQ');
             q.addEventListener('input', function () { query = q.value; filter(); });
             if (query) filter();
+        }
+        if (id === 'personal') {
+            dirty = false;
+            var mark = function () { dirty = true; var b = ov && ov.querySelector('#nxpSave'); if (b) b.disabled = false; };
+            ov.querySelectorAll('.nxs-in, .nxs-sel').forEach(function (el) { el.addEventListener('input', mark); el.addEventListener('change', mark); });
         }
     }
     function filter() {
@@ -2753,6 +2803,25 @@ const NexusSettings = (function () {
         } catch (e) { user.isPrivate = prev; paint(); toast('Could not change privacy. Try again.'); }
         busy = false;
     }
+    async function savePersonal() {
+        if (busy) return;
+        var g = function (id) { var e = ov && ov.querySelector('#' + id); return e ? String(e.value || '').trim() : ''; };
+        var email = g('nxpEmail');
+        if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { toast('Please enter a valid email'); return; }
+        var details = {
+            contactEmail: email.slice(0, 100), contactPhone: g('nxpPhone').slice(0, 25), birthday: g('nxpBirthday').slice(0, 10),
+            city: g('nxpCity').slice(0, 60), hometown: g('nxpHometown').slice(0, 60), languages: g('nxpLanguages').slice(0, 80),
+            fieldPrivacy: { contactEmail: g('nxpVisEmail'), contactPhone: g('nxpVisPhone'), birthday: g('nxpVisBirthday') }
+        };
+        busy = true; var b = ov.querySelector('#nxpSave'); if (b) { b.disabled = true; b.textContent = 'Saving…'; }
+        try {
+            await db.collection('users').doc(me()).set(details, { merge: true });
+            user = Object.assign({}, user, details, { fieldPrivacy: Object.assign({}, user.fieldPrivacy || {}, details.fieldPrivacy) });
+            try { localStorage.removeItem('nx_pd_' + me() + '_' + me()); } catch (x) {}
+            toast('Personal details saved');
+            busy = false; dirty = false; back();
+        } catch (e) { busy = false; if (b) { b.disabled = false; b.textContent = 'Save'; } toast('Could not save. Try again.'); }
+    }
     async function unmute(u) {
         var field = mutedTab === 'posts' ? 'mutedPostUsers' : 'mutedStatusUsers';
         var list = muted(mutedTab).filter(function (x) { return x !== u; });
@@ -2768,10 +2837,14 @@ const NexusSettings = (function () {
         switch (el.getAttribute('data-act')) {
             case 'close': close(); break;
             case 'back': back(); break;
-            case 'personal': {
-                close();
-                var goEdit = function () { try { if (window.NexusRouter && NexusRouter.navigateTo) NexusRouter.navigateTo('me.html?edit=1'); else location.href = 'me.html?edit=1'; } catch (x) { location.href = 'me.html?edit=1'; } };
-                if (window.NexusMenu && NexusMenu.close) NexusMenu.close(goEdit); else goEdit();
+            case 'personal': go('personal'); break;
+            case 'savePersonal': savePersonal(); break;
+            case 'toggleSearch': {
+                searchOpen = !searchOpen;
+                var bar = ov.querySelector('#nxsBar'), btn = ov.querySelector('[data-act="toggleSearch"]'), qi = ov.querySelector('#nxsQ');
+                if (bar) bar.style.display = searchOpen ? '' : 'none';
+                if (btn) btn.classList.toggle('on', searchOpen);
+                if (searchOpen) { if (qi) qi.focus(); } else { query = ''; if (qi) qi.value = ''; filter(); }
                 break;
             }
             case 'privacy': go('privacy'); break;
@@ -2788,6 +2861,8 @@ const NexusSettings = (function () {
             case 'saver': {
                 var on = !saverOn(); try { localStorage.setItem('nx_data_saver', on ? '1' : '0'); } catch (x) {}
                 var sw = el.querySelector('.nxs-sw'); if (sw) sw.classList.toggle('on', on);
+                // redraw the photos in the feed right now with the other size
+                try { document.querySelectorAll('.feed-container .post-card').forEach(function (c) { c.__nxSig = ''; }); } catch (x) {}
                 if (typeof nxScheduleRender === 'function') nxScheduleRender();
                 toast(on ? 'Data saver is on' : 'Data saver is off'); break;
             }
@@ -2799,7 +2874,7 @@ const NexusSettings = (function () {
         css();
         if (watch) { watch.disconnect(); watch = null; }
         if (ov) { ov.remove(); ov = null; }
-        stack = ['main']; query = ''; mutedTab = 'posts'; user = {};
+        stack = ['main']; query = ''; mutedTab = 'posts'; user = {}; searchOpen = false; dirty = false;
         ov = document.createElement('div'); ov.id = 'nxSetOv'; ov.addEventListener('click', onClick);
         document.body.appendChild(ov); paint();
         requestAnimationFrame(function () { requestAnimationFrame(function () { if (ov) ov.classList.add('open'); }); });
@@ -2811,7 +2886,7 @@ const NexusSettings = (function () {
         }
         // fresh data (shown instantly from the saved copy first)
         try {
-            db.collection('users').doc(me()).get().then(function (s) { if (s && s.exists && ov) { user = s.data() || {}; paint(); } }).catch(function () {});
+            db.collection('users').doc(me()).get().then(function (s) { if (s && s.exists && ov) { user = s.data() || {}; if (!dirty) paint(); } }).catch(function () {});
         } catch (e) { /* offline */ }
     }
     function close() {
