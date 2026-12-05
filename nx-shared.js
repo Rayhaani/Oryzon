@@ -256,6 +256,7 @@
 
   /* ───────────── section router: marketplace and services define globals with the same names ───────────── */
   NX.section = function () { return /services/i.test((location.pathname.split('/').pop() || '')) ? 'svc' : 'mk'; };
+ try { var ev = window.event, ov = ev && ev.target && ev.target.closest ? ev.target.closest('#my-business-overlay, #inbox-overlay') : null; if (ov) return ov.hasAttribute('data-mk') ? 'mk' : 'svc'; } catch (e) {}
   NX.registerSection = function (sec, impls) {
     NX._reg = NX._reg || { svc: {}, mk: {} }; Object.assign(NX._reg[sec], impls);
     Object.keys(impls).forEach(function (n) {
