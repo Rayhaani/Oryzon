@@ -7994,18 +7994,35 @@ function mbBookingActionsHtml(b) {
     const gold = 'background:linear-gradient(100deg,#EFCF98 0%,#E3BC82 32%,#C99A5B 64%,#A06A33 100%);color:#1a1205;';
     const base = 'height:44px;border-radius:14px;font-size:14px;font-weight:800;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:8px;';
     const chk = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1a1205" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>';
+    const chatIc = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a3 3 0 0 1-3 3H8l-5 4V6a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3z"/></svg>';
+    const cu = String(b.customerUsername || '').replace(/[^\w.\-]/g, '');
+    const chatBtn = cu
+        ? `<button onclick="mbChatCustomer('${cu}')" aria-label="Chat with customer" style="${base}width:44px;flex:0 0 44px;background:#0f0f0f;border:1px solid #2a2a2a;color:#E3C48D;">${chatIc}</button>`
+        : '';
     if (!b.status || b.status === 'pending') {
         return `<div style="display:flex;gap:8px;margin-top:14px;">
             <button onclick="mbUpdateBookingStatus('${b.id}','accepted')" style="${base}flex:1;border:none;${gold}">${chk} Accept</button>
             <button onclick="mbUpdateBookingStatus('${b.id}','declined')" style="${base}padding:0 18px;background:#0f0f0f;border:1px solid #2a2a2a;color:#ef4444;">Decline</button>
+            ${chatBtn}
         </div>`;
     }
     if (b.status === 'accepted') {
         return `<div style="display:flex;gap:8px;margin-top:14px;">
             <button onclick="mbUpdateBookingStatus('${b.id}','awaiting_confirmation')" style="${base}flex:1;border:none;${gold}">${chk} Mark Completed</button>
+            ${chatBtn}
         </div>`;
     }
-    return '';
+    return cu ? `<div style="display:flex;gap:8px;margin-top:14px;">
+            <button onclick="mbChatCustomer('${cu}')" style="${base}flex:1;background:#0f0f0f;border:1px solid #2a2a2a;color:#E3C48D;">${chatIc} Message customer</button>
+        </div>` : '';
+}
+
+function mbChatCustomer(un) {
+    const me = localStorage.getItem('nexus_user_session');
+    if (!me || !un) { showGlobalToast('⚠️ Could not open chat'); return; }
+    const url = `vendor-chat.html?vendorId=${encodeURIComponent(me)}&admin=1&customer=${encodeURIComponent(un)}&name=${encodeURIComponent(un)}`;
+    if (typeof inboxOpenChat === 'function' && document.getElementById('vchat-overlay')) inboxOpenChat(url);
+    else window.location.href = url;
 }
 
 async function mbUpdateBookingStatus(requestId, newStatus) {
