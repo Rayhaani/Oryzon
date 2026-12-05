@@ -238,10 +238,29 @@
       b.innerHTML = NX.earningsHTML({ items: sold.map(part), stockItems: live.map(part), live: live.length, soldCount: sold.length, days: 7 });
     },
     reviews: function (b) { var box = document.createElement('div'); b.innerHTML = ''; b.appendChild(box); NX.mountReviews(box, bz.reviews, { avatar: function (r, tick) { return NX.avatar({ un: r.customerUsername, size: 40, inner: tick }); } }); NX.fillAvatars(box, userPic); },
-    gallery: function (b) {
-      var imgs = []; bz.products.forEach(function (p) { (p.images && p.images.length ? p.images : [p.image]).forEach(function (u) { if (u) imgs.push(u); }); });
-      b.innerHTML = imgs.length ? '<div class="nxh-gallery-grid" style="padding:0">' + imgs.map(function (u) { return '<div class="nxh-gallery-card nxh-gallery-has-img" style="background-image:url(\'' + u.replace(/'/g, '%27') + '\')"></div>'; }).join('') + '</div>' : '<div class="inbox-empty-state">No photos yet</div>';
-    }
+       gallery: function (b) {
+      var items = []; bz.products.forEach(function (p) { (p.images && p.images.length ? p.images : [p.image]).filter(Boolean).forEach(function (u, k) { items.push({ u: u, id: p.id, k: k }); }); });
+      var trash = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>';
+      b.innerHTML = items.length ? '<div class="nxh-gallery-grid" style="padding:0">' + items.map(function (x, i) { return '<div class="nxh-gallery-card nxh-gallery-has-img" style="position:relative;background-image:url(\'' + x.u.replace(/'/g, '%27') + '\')"><button type="button" data-gdel="' + i + '" aria-label="Delete photo" style="position:absolute;top:6px;right:6px;width:28px;height:28px;border-radius:50%;background:rgba(0,0,0,.65);color:#ef4444;border:0;display:grid;place-items:center;cursor:pointer;">' + trash + '</button></div>'; }).join('') + '</div>' : '<div class="inbox-empty-state">No photos yet</div>';
+      b.querySelectorAll('[data-gdel]').forEach(function (btn) {
+        btn.onclick = async function () {
+          var it = items[+btn.dataset.gdel]; if (!it) return;
+          var p = bz.products.filter(function (q) { return q.id === it.id; })[0]; if (!p) return;
+          var list = (p.images && p.images.length ? p.images : [p.image]).filter(Boolean);
+          if (list.length < 2) { toast('A product needs at least one photo. Edit or delete the product in Products.'); return; }
+          if (!confirm('Remove this photo from your gallery?')) return;
+          var next = list.filter(function (u, k) { return k !== it.k; });
+          try {
+            var F = await FS();
+            var primary = (p.image && next.indexOf(p.image) > -1) ? p.image : next[0];
+            await F.m.updateDoc(F.m.doc(F.db, 'products', p.id), { images: next, image: primary });
+            p.images = next; p.image = primary;
+            toast('Photo removed');
+            PANELS.gallery(b);
+          } catch (e) { toast('Failed to remove photo'); }
+        };
+      });
+       } 
   };
   function greet() { var h = new Date().getHours(); return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'; }
   window.mbSwitchTab = function (t) { bz.tab = t; drawBiz(); var o = document.getElementById('my-business-overlay'), tp = o.querySelector('.mb6-top'); o.scrollTop = Math.min(o.scrollTop, tp ? tp.offsetHeight : 0); var a = document.getElementById('mb-tab-' + t); if (a && a.scrollIntoView) a.scrollIntoView({ inline: 'center', block: 'nearest' }); };
