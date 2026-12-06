@@ -13185,3 +13185,9 @@ window.__svcCtx = { pros: () => PROS, pro: () => currentProfileProId || currentE
 
 /* mk-business.js (marketplace) defines globals with the SAME names; route every call to the section that is on screen */
 try { if (window.NXShared && NXShared.registerSection) NXShared.registerSection('svc', { closeInboxOverlay, closeMyBusinessDashboard, inboxSwitchMainTab, inboxSwitchSubFilter, mbOpenAddItem, mbSwitchTab, mbToggleOnline, openMyBusinessDashboard, performInboxSearch, toggleInboxSearchBar }); } catch (e) { console.error('registerSection', e); }
+
+  /* LOCK: services.js ba zai iya sake rubuta wrapper din business chat ba */
+  ['inboxOpenChat', 'openInboxOverlay', 'openSecureChat', 'emergencyContactPro', 'submitHireChatFirst'].forEach(function (n) {
+    var W = window[n]; if (typeof W !== 'function') return;
+    try { Object.defineProperty(window, n, { configurable: true, enumerable: true, get: function () { return W; }, set: function () {} }); } catch (e) {}
+  });
