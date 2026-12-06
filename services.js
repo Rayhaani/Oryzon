@@ -13188,6 +13188,7 @@ window.addEventListener('message', function (e) {
 });
 window.inboxWaitForAuth = inboxWaitForAuth;
 window.inboxOpenChat = inboxOpenChat;
+if (!window.svcChatOpen) { const _sc = document.createElement('script'); _sc.src = 'services-chat.js'; document.head.appendChild(_sc); }
 // read-only window into this module's private state, for services-chat.js (business-room chat)
 window.__svcCtx = { pros: () => PROS, pro: () => currentProfileProId || currentEditProId, hire: () => hireState, inbox: () => ({ tab: inboxCurrentMainTab, sub: inboxCurrentSubFilter, picked: inboxUserPicked, sellingLen: inboxSellingThreads.length }), render: renderInboxList, order: inboxOrderPills };
 })();
