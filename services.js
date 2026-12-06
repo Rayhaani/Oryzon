@@ -12913,12 +12913,7 @@ function renderInboxList(tab) {
         return;
     }
 
-    container.innerHTML = threads.map(t => {
-        const href = tab === 'buying'
-            ? `vendor-chat.html?with=${encodeURIComponent(t.otherId)}&name=${encodeURIComponent(t.displayName)}`
-            : `vendor-chat.html?vendorId=${encodeURIComponent(myUsername)}&admin=1&customer=${encodeURIComponent(t.otherId)}&name=${encodeURIComponent(t.displayName)}`;
-        return NXShared.inboxItemHTML(t, tab, href, 'inboxOpenChat', 'inboxAvatarTap');
-    }).join('');
+       container.innerHTML = threads.map(t => NXShared.inboxItemHTML(t, tab, '#' + tab + ':' + encodeURIComponent(t.otherId), 'svcInboxOpen', 'inboxAvatarTap')).join(''); 
 }
 
 function toggleInboxSearchBar() {
@@ -13188,6 +13183,12 @@ window.addEventListener('message', function (e) {
 });
 window.inboxWaitForAuth = inboxWaitForAuth;
 window.inboxOpenChat = inboxOpenChat;
+window.svcInboxOpen = function (href) {
+    const p = String(href).replace('#', '').split(':'), which = p[0], other = decodeURIComponent(p.slice(1).join(':') || ''), meU = localStorage.getItem('nexus_user_session');
+    if (!other || !meU || other === meU) return false;
+    if (window.svcChatOpen) { window.svcChatOpen(other, which === 'selling' ? meU : other); return false; }   // business room — same as the marketplace inbox
+    return inboxOpenChat(which === 'selling' ? `vendor-chat.html?vendorId=${encodeURIComponent(meU)}&admin=1&customer=${encodeURIComponent(other)}` : `vendor-chat.html?with=${encodeURIComponent(other)}`);
+};
 if (!window.svcChatOpen) { const _sc = document.createElement('script'); _sc.src = 'services-chat.js'; document.head.appendChild(_sc); }
 // read-only window into this module's private state, for services-chat.js (business-room chat)
 window.__svcCtx = { pros: () => PROS, pro: () => currentProfileProId || currentEditProId, hire: () => hireState, inbox: () => ({ tab: inboxCurrentMainTab, sub: inboxCurrentSubFilter, picked: inboxUserPicked, sellingLen: inboxSellingThreads.length }), render: renderInboxList, order: inboxOrderPills };
