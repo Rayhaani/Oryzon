@@ -13007,6 +13007,15 @@ function inboxChatFrame() {
     return fr;
 }
 function inboxOpenChat(url) {
+       try {
+        if (window.svcChatOpen) {
+            const sp = new URL(url, location.href).searchParams, meU = localStorage.getItem('nexus_user_session');
+            let w, v;
+            if (sp.get('admin') === '1') { w = sp.get('customer'); v = sp.get('vendorId') || meU; } else { w = sp.get('with'); v = w; }
+            if (w && meU && w !== meU) { window.svcChatOpen(w, v); return false; }
+        }
+    } catch (e) {}
+   
     const q = (url.indexOf('?') > -1 ? url.slice(url.indexOf('?')) : '?') + '&embed=1';
     const fr = inboxChatFrame();
     const go = function () {
