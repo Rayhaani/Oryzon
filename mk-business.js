@@ -125,7 +125,7 @@
     q = q.toLowerCase();
     document.querySelectorAll('#inbox-list-' + tab + ' .inbox-chat-item').forEach(function (i) { var n = i.querySelector('.inbox-chat-name'); i.style.display = (n ? n.textContent.toLowerCase() : '').indexOf(q) > -1 ? 'flex' : 'none'; });
   };
-    window.closeInboxOverlay = function () { var o = document.getElementById('inbox-overlay'); if (o) o.style.display = 'none'; var pp = document.getElementById('products-page-overlay'); if (!document.querySelector('.mk-ov.on') && !(pp && pp.classList.contains('active'))) document.body.style.overflow = ''; };
+  window.closeInboxOverlay = function () { var o = document.getElementById('inbox-overlay'); if (document.getElementById('post-service-btn-label') && history.state && history.state.npOverlay === 'inbox') { window.__npProfileOverlay = true; history.back(); return; } if (o) o.style.display = 'none'; document.documentElement.classList.remove('np-lock'); var pp = document.getElementById('products-page-overlay'); if (!document.querySelector('.mk-ov.on') && !(pp && pp.classList.contains('active'))) document.body.style.overflow = ''; };
   window.mkOpenInbox = async function (startTab) {
     if (!me()) { toast('Please sign in to view messages'); return; }
     var o = ensureInbox(); o.style.display = 'flex'; document.body.style.overflow = 'hidden';
