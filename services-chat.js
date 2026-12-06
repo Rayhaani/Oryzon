@@ -284,4 +284,9 @@ function svcWelcome(vendor, onDone) {
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', skin); else skin();
   setTimeout(skin, 800);
-})();
+     /* LOCK: services.js ba zai iya sake rubuta wrapper din business chat ba */
+  ['inboxOpenChat', 'openInboxOverlay', 'openSecureChat', 'emergencyContactPro', 'submitHireChatFirst'].forEach(function (n) {
+    var W = window[n]; if (typeof W !== 'function') return;
+    try { Object.defineProperty(window, n, { configurable: true, enumerable: true, get: function () { return W; }, set: function () {} }); } catch (e) {}
+  });
+})(); 
