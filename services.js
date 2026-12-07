@@ -13193,6 +13193,7 @@ window.addEventListener('message', function (e) {
 window.inboxWaitForAuth = inboxWaitForAuth;
 window.inboxOpenChat = inboxOpenChat;
 window.svcInboxOpen = function (href) {
+   try { if (window.event && window.event.preventDefault) window.event.preventDefault(); } catch (e) {}
     const p = String(href).replace('#', '').split(':'), which = p[0], other = decodeURIComponent(p.slice(1).join(':') || ''), meU = localStorage.getItem('nexus_user_session');
     if (!other || !meU || other === meU) return false;
     if (window.svcChatOpen) { window.svcChatOpen(other, which === 'selling' ? meU : other); return false; }   // business room — same as the marketplace inbox
