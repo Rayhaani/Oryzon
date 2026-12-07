@@ -277,7 +277,7 @@
   window.mbViewStore = function () { if (window.openStoreFrontOverlay) window.openStoreFrontOverlay(me()); };
   window.mbShareStore = function () { var url = location.origin + location.pathname + '?store=' + encodeURIComponent(me()); if (navigator.share) navigator.share({ title: (bz.v.storeName || me()) + ' on Nexus', url: url }).catch(function () {}); else if (navigator.clipboard) navigator.clipboard.writeText(url).then(function () { toast('Store link copied'); }); };
   window.mbToggleOnline = async function () { var F = await FS(); bz.v.online = bz.v.online === false; await F.m.setDoc(F.m.doc(F.db, 'vendors', me()), { online: bz.v.online }, { merge: true }); drawBiz(); };
-  window.closeMyBusinessDashboard = function () { var o = document.getElementById('my-business-overlay'); if (document.getElementById('post-service-btn-label') && history.state && history.state.npOverlay === 'mb') { window.__npProfileOverlay = true; history.back(); return; } if (o) o.style.display = 'none'; if (!document.querySelector('.mk-ov.on')) document.body.style.overflow = ''; };
+    window.closeMyBusinessDashboard = function () { var o = document.getElementById('my-business-overlay'); if (document.getElementById('post-service-btn-label') && history.state && history.state.npOverlay === 'mb') { window.__npProfileOverlay = true; history.back(); return; } if (o) o.style.display = 'none'; document.documentElement.classList.remove('np-lock'); if (!document.querySelector('.mk-ov.on')) document.body.style.overflow = ''; };
    /* edit store: name · bio · logo */
   window.mbOpenStoreEdit = function () {
     var id = 'mk-store-edit', el = document.getElementById(id); if (el) el.remove();
