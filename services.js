@@ -7929,6 +7929,7 @@ function nxEnsureShells() {
     try {
         if (!window.NXShared) return;
         if (!document.querySelector('link[href*="nx-shared.css"]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'nx-shared.css'; document.head.appendChild(l); }
+        if (!document.querySelector('link[href*="nx-btn.css"]')) { const lb = document.createElement('link'); lb.rel = 'stylesheet'; lb.href = 'nx-btn.css'; document.head.appendChild(lb); }
         document.querySelectorAll('#my-business-overlay[data-mk], #inbox-overlay[data-mk]').forEach(e => e.remove());   /* marketplace copies share ids with ours */
         const ib = document.getElementById('inbox-overlay');
         if (ib && !document.getElementById('inbox-pill-group')) { ib.querySelectorAll('script').forEach(x => x.remove()); ib.insertAdjacentHTML('afterbegin', NXShared.inboxOverlayInner({ title: 'Business Chat' })); }
@@ -7977,7 +7978,13 @@ async function openMyBusinessDashboard() {
 }
 
 function closeMyBusinessDashboard() {
-    if (!npCloseOverlay('mb')) { const i = npStack.indexOf('mb'); if (i > -1) npStack.splice(i, 1); document.getElementById('my-business-overlay').style.display = 'none'; }
+    if (!npCloseOverlay('mb')) {
+        const i = npStack.indexOf('mb'); if (i > -1) npStack.splice(i, 1);
+        document.getElementById('my-business-overlay').style.display = 'none';
+        document.documentElement.classList.toggle('np-lock', npStack.length > 0);
+        window.__npProfileOverlay = npStack.length > 0;
+        if (!npStack.length) document.body.style.overflow = '';
+    }
 }
 
 function mbSwitchTab(tabName) {
@@ -12758,7 +12765,7 @@ let inboxBuyingThreads = [];
 let inboxSellingThreads = [];
 
 function inboxFormatTime(ts) { return NXShared.inboxFormatTime(ts); }
-
+function inboxHas(tab) { return (tab === 'buying' ? inboxBuyingThreads : inboxSellingThreads).length > 0 || !!(window.svcInboxMerge && window.svcInboxMerge(tab, []).length); }
 async function openInboxOverlay() {
     nxEnsureShells();
     document.getElementById('inbox-overlay').style.display = 'flex';
@@ -12771,15 +12778,15 @@ npPushOverlay('inbox');
 inboxLoadCache();
     inboxUserPicked = false;
     const _ownPro = PROS.some(p => String(p.realUsername) === myUsername);
-    const _startTab = (inboxIsProviderCache === true || inboxSellingThreads.length > 0 || _ownPro) ? 'selling' : 'buying';
+    const _startTab = (inboxIsProviderCache === true || inboxHas('selling') || _ownPro) ? 'selling' : 'buying';
     inboxOrderPills(_startTab === 'selling');
     inboxSwitchMainTab(_startTab, true);
     Promise.all([loadInboxBuying(), loadInboxSelling()]).then(function () {
-        inboxIsProviderCache = inboxSellingThreads.length > 0;
+        inboxIsProviderCache = inboxHas('selling');
         inboxSaveCache();
         if (inboxUserPicked) return;
-        if (inboxSellingThreads.length > 0 && inboxCurrentMainTab !== 'selling') { inboxOrderPills(true); inboxSwitchMainTab('selling', true); }
-        else if (!inboxSellingThreads.length && inboxBuyingThreads.length && inboxCurrentMainTab === 'selling') { inboxOrderPills(false); inboxSwitchMainTab('buying', true); }
+        if (inboxHas('selling') && inboxCurrentMainTab !== 'selling') { inboxOrderPills(true); inboxSwitchMainTab('selling', true); }
+        else if (!inboxHas('selling') && inboxHas('buying') && inboxCurrentMainTab === 'selling') { inboxOrderPills(false); inboxSwitchMainTab('buying', true); }
     });
 }
 function inboxOrderPills(isProvider) {
@@ -12791,6 +12798,8 @@ function inboxOrderPills(isProvider) {
 function closeInboxOverlay() {
     if (!npCloseOverlay('inbox')) document.getElementById('inbox-overlay').style.display = 'none';
 }
+
+function inboxHas(tab) { return (tab === 'buying' ? inboxBuyingThreads : inboxSellingThreads).length > 0 || !!(window.svcInboxMerge && window.svcInboxMerge(tab, []).length); }
 
 function inboxSwitchMainTab(tab, auto) {
     if (!auto) inboxUserPicked = true;
@@ -12810,10 +12819,10 @@ function inboxSwitchMainTab(tab, auto) {
         if (!fr.getAttribute('src')) fr.src = 'updates.html?embed=1';
         return;
     }
-  if (tab === 'buying') { if (inboxBuyingThreads.length) renderInboxList('buying'); else if (auto) document.getElementById('inbox-list-buying').innerHTML = '<div class="inbox-empty-state">Loading...</div>'; else loadInboxBuying(); }
-    if (tab === 'selling') { if (inboxSellingThreads.length) renderInboxList('selling'); else if (auto) document.getElementById('inbox-list-selling').innerHTML = '<div class="inbox-empty-state">Loading...</div>'; else loadInboxSelling(); }  
-}
-
+  if (tab === 'buying') { if (inboxHas('buying')) renderInboxList('buying'); else if (auto) document.getElementById('inbox-list-buying').innerHTML = '<div class="inbox-empty-state">Loading...</div>'; else loadInboxBuying(); }
+    if (tab === 'selling') { if (inboxHas('selling')) renderInboxList('selling'); else if (auto) document.getElementById('inbox-list-selling').innerHTML = '<div class="inbox-empty-state">Loading...</div>'; else loadInboxSelling(); }  
+       }
+   
 function inboxSwitchSubFilter(filter, el) {
     inboxCurrentSubFilter = filter;
     document.querySelectorAll('#inbox-selling-subfilters .inbox-subfilter-pill').forEach(p => p.classList.remove('active'));
