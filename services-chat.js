@@ -213,7 +213,7 @@ function svcWelcome(vendor, onDone) {
           if (!ib.picked && ib.tab === 'buying' && s.length && !ib.sellingLen) { X().order(true); window.inboxSwitchMainTab('selling', true); }
         } catch (e) {}
         repaint();
-      }, function (e) { console.warn('Services rooms listener:', e && (e.code || e.message)); });
+      }, function (e) { console.warn('Services rooms listener:', e && (e.code || e.message)); started = false; window.__svcRR = (window.__svcRR || 0) + 1; if (window.__svcRR <= 4) setTimeout(startRooms, 3000); });
     });
   }
   var origOpenInbox = window.openInboxOverlay;
@@ -261,6 +261,7 @@ function svcWelcome(vendor, onDone) {
 
   /* ── filter buttons = the exact Report / Chat / Follow buttons (same as the marketplace) ── */
   function skin() {
+     return;
     var sf = document.getElementById('inbox-selling-subfilters'); if (!sf) return;
     if (!sf.classList.contains('nx-actions')) sf.classList.add('nx-actions');
     sf.querySelectorAll('.inbox-subfilter-pill').forEach(function (p) { if (!p.classList.contains('btn-slim')) { p.classList.add('btn-slim'); p.classList.toggle('btn-gold', p.classList.contains('active')); } });
@@ -269,19 +270,10 @@ function svcWelcome(vendor, onDone) {
   try { new MutationObserver(function () { var sf = document.getElementById('inbox-selling-subfilters'); if (sf && (!sf.classList.contains('nx-actions') || sf.querySelector('.inbox-subfilter-pill:not(.btn-slim)'))) skin(); }).observe(document.documentElement, { childList: true, subtree: true }); } catch (e) {}
   var st = document.createElement('style');
   st.textContent =
-    '#inbox-selling-subfilters.nx-actions{background:none!important;box-shadow:none!important;border:0!important;gap:12px!important;padding:14px 12px 6px!important}' +
-    '#inbox-selling-subfilters.nx-actions .btn-slim{flex:0 0 auto;height:34px;padding:0 14px!important;font-size:12.5px!important}' +
-    '#inbox-selling-subfilters.nx-actions .btn-slim.active:not(.btn-gold){background:#121212!important}' +
     /* Services Tools card: only "Offer a service" (primary look) */
     '#page-content:has(#post-service-btn-label) #biz-tools-pane .biz-start-btn:not(.biz-start-btn-alt){display:none!important}' +
     '#page-content:has(#post-service-btn-label) #biz-tools-pane .biz-start-btn-alt{margin-top:0!important;background:linear-gradient(135deg,#fde08d,#ff2d92)!important;border:none!important;color:#111827!important}';
   document.head.appendChild(st);
-  var origSub = window.inboxSwitchSubFilter;
-  window.inboxSwitchSubFilter = function (f, el) {
-    if (origSub) origSub(f, el);
-    document.querySelectorAll('#inbox-selling-subfilters .inbox-subfilter-pill').forEach(function (p) { p.classList.remove('btn-gold'); });
-    if (el) el.classList.add('btn-gold');
-  };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', skin); else skin();
   setTimeout(skin, 800);
 })(); 
