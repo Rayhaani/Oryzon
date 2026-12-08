@@ -260,12 +260,11 @@ function svcWelcome(vendor, onDone) {
   }, true);
 
   /* ── filter buttons = the exact Report / Chat / Follow buttons (same as the marketplace) ── */
-  function skin() {
-     return;
+    function skin() {
     var sf = document.getElementById('inbox-selling-subfilters'); if (!sf) return;
-    if (!sf.classList.contains('nx-actions')) sf.classList.add('nx-actions');
-    sf.querySelectorAll('.inbox-subfilter-pill').forEach(function (p) { if (!p.classList.contains('btn-slim')) { p.classList.add('btn-slim'); p.classList.toggle('btn-gold', p.classList.contains('active')); } });
-  }
+    sf.classList.remove('nx-actions');
+    sf.querySelectorAll('.inbox-subfilter-pill').forEach(function (p) { p.classList.remove('btn-slim', 'btn-gold'); });
+                           }
   /* the overlay is (re)built lazily / after SPA swaps: re-skin whenever fresh pills appear */
   try { new MutationObserver(function () { var sf = document.getElementById('inbox-selling-subfilters'); if (sf && (!sf.classList.contains('nx-actions') || sf.querySelector('.inbox-subfilter-pill:not(.btn-slim)'))) skin(); }).observe(document.documentElement, { childList: true, subtree: true }); } catch (e) {}
   var st = document.createElement('style');
