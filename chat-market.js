@@ -325,7 +325,7 @@
     bot.ts = Math.max(Date.now(), (bot.ts || 0) + 1);
     var rec = Object.assign({ senderId: bot.vendor, receiverId: bot.buyer, timestamp: bot.ts, bot: true }, extra);
     return roomRef().collection('messages').add(rec).then(function () {
-      return roomRef().set({ lastMessage: label, lastMessageTime: Date.now(), lastSenderId: bot.vendor, members: [bot.buyer, bot.vendor] }, { merge: true });
+      return roomRef().set({ lastMessage: label, lastMessageTime: Date.now(), lastSenderId: bot.vendor, members: [bot.buyer, bot.vendor], source: 'market', marketVendor: bot.vendor, marketBuyer: bot.buyer }, { merge: true });
     });
   }
 
@@ -493,7 +493,7 @@ ${Object.keys(vd).filter(function (k) { return !/^(storeName|businessType|busine
       sn.docChanges().forEach(function (ch) {
         if (ch.type !== 'added' || bot.seen[ch.doc.id]) return; bot.seen[ch.doc.id] = 1;
         var m = ch.doc.data();
-        if (m.senderId === u && !m.bot) roomRef().set({ lastSenderId: u }, { merge: true }).catch(function () {});
+         if (m.senderId === u && !m.bot) roomRef().set({ lastSenderId: u, source: 'market', marketVendor: bot.vendor, marketBuyer: bot.buyer }, { merge: true }).catch(function (e) { console.error('mk mark:', e.code, e.message); });
         if (bot.seller) { if (m.senderId === u) onSellerMsg(m); }
         else if (m.senderId === u && !m.bot && bText(m)) claimThen(ch.doc.ref, function () { onBuyerText(bText(m)); });
       });
