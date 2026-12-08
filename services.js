@@ -12825,9 +12825,9 @@ function inboxSwitchMainTab(tab, auto) {
    
 function inboxSwitchSubFilter(filter, el) {
     inboxCurrentSubFilter = filter;
-    document.querySelectorAll('#inbox-selling-subfilters .inbox-subfilter-pill').forEach(p => p.classList.remove('active'));
-    el.classList.add('active');
-    renderInboxList('selling');
+   document.querySelectorAll('#inbox-selling-subfilters .inbox-subfilter-pill').forEach(p => p.classList.remove('active', 'btn-gold'));
+    el.classList.add('active', 'btn-gold');
+   renderInboxList('selling');
 }
 
 async function inboxFetchLastMessage(chatDocId) {
