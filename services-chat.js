@@ -175,7 +175,7 @@ function svcWelcome(vendor, onDone) {
   };
 
   /* ── Business Chat inbox: business rooms (personalChats ~svc~) next to the old threads ── */
-  var rooms = { buying: [], selling: [] }, names = {}, started = false;
+  var rooms = { buying: [], selling: [] }, names = {}, started = false; try { rooms = JSON.parse(localStorage.getItem('nx_svc_rooms_' + me())) || rooms; } catch (e) {}
   function cap(s) { s = String(s || ''); return s.charAt(0).toUpperCase() + s.slice(1); }
   function nameFor(kind, id, t) {
     if (names[id]) { t.displayName = names[id].n; t.avatarUrl = names[id].a; return; }
@@ -194,7 +194,7 @@ function svcWelcome(vendor, onDone) {
     if (started || !me()) return; started = true;
     inboxWaitForAuth().then(function () {
       var u = me();
-      firebase.firestore().collection('personalChats').where('members', 'array-contains', u).onSnapshot(function (snap) {
+      firebase.firestore().collection('personalChats').where('members', 'array-contains', u).onSnapshot({ includeMetadataChanges: true }, function (snap) {
         var b = [], s = [];
         snap.forEach(function (doc) {
           var x = doc.data();
@@ -206,7 +206,7 @@ function svcWelcome(vendor, onDone) {
           nameFor(buyer ? 'buying' : 'selling', other, t);
           if (buyer) b.push(t); else s.push(t);
         });
-        rooms.buying = b; rooms.selling = s;
+                if (snap.metadata.fromCache && !b.length && !s.length) return; rooms.buying = b; rooms.selling = s; window.svcRoomsReady = true; try { localStorage.setItem('nx_svc_rooms_' + me(), JSON.stringify(rooms)); } catch (e) {}
         s.concat(b).slice(0, 3).forEach(function (t, i) { setTimeout(function () { prewarmChat(t.otherId, t.vendorId); }, 400 + i * 700); });
         try {
           var ib = X().inbox();
