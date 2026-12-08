@@ -12801,7 +12801,7 @@ function closeInboxOverlay() {
 
 function inboxHas(tab) { return (tab === 'buying' ? inboxBuyingThreads : inboxSellingThreads).length > 0 || !!(window.svcInboxMerge && window.svcInboxMerge(tab, []).length); }
 
-function inboxSwitchMainTab(tab, auto) {
+function inboxSwitchMainTab(tab, auto) { const tp = document.getElementById('biz-tools-pane'); if (tp) tp.style.display = 'none'; const tt = document.getElementById('inbox-tab-tools'); if (tt) tt.classList.remove('active');
     if (!auto) inboxUserPicked = true;
     const isUpdates = tab === 'updates';
     if (!isUpdates) inboxCurrentMainTab = tab;
@@ -12918,7 +12918,7 @@ function renderInboxList(tab) {
     if (tab === 'selling') threads = NXShared.inboxFilterSelling(threads, inboxCurrentSubFilter);
 
     if (!threads.length) {
-        container.innerHTML = `<div class="inbox-empty-state">No chats yet</div>`;
+       container.innerHTML = `<div class="inbox-empty-state">${window.svcRoomsReady ? 'No chats yet' : 'Loading...'}</div>`;
         return;
     }
 
