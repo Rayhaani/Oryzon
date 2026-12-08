@@ -7928,9 +7928,9 @@ let mbAllItems = [];
 function nxEnsureShells() {
     try {
         if (!window.NXShared) return;
-        if (!document.querySelector('link[href*="nx-shared.css"]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'nx-shared.css'; document.head.appendChild(l); }
-        if (!document.querySelector('link[href*="nx-btn.css"]')) { const lb = document.createElement('link'); lb.rel = 'stylesheet'; lb.href = 'nx-btn.css'; document.head.appendChild(lb); }
-        document.querySelectorAll('#my-business-overlay[data-mk], #inbox-overlay[data-mk]').forEach(e => e.remove());   /* marketplace copies share ids with ours */
+        if (!document.querySelector('link[rel="stylesheet"][href*="nx-shared.css"]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'nx-shared.css'; document.head.appendChild(l); }
+        if (!document.querySelector('link[rel="stylesheet"][href*="nx-btn.css"]')) { const lb = document.createElement('link'); lb.rel = 'stylesheet'; lb.href = 'nx-btn.css'; document.head.appendChild(lb); }      
+       document.querySelectorAll('#my-business-overlay[data-mk], #inbox-overlay[data-mk]').forEach(e => e.remove());   /* marketplace copies share ids with ours */
         const ib = document.getElementById('inbox-overlay');
         if (ib && !document.getElementById('inbox-pill-group')) { ib.querySelectorAll('script').forEach(x => x.remove()); ib.insertAdjacentHTML('afterbegin', NXShared.inboxOverlayInner({ title: 'Business Chat' })); }
         mbEnsureShell();
