@@ -326,7 +326,7 @@
 }; 
     // CSS ɗin da ke <head> a asali amma ba cikin #page-content ba.
     const PAGE_SHARED_CSS = {
-        'services.html': ['nx-shared.css'],
+       'services.html': ['nx-shared.css', 'nx-btn.css'],
         'shop.html': ['nx-shared.css', 'nx-btn.css', 'mk-ui.css']
     };
     const loadedStyles = new Set();
