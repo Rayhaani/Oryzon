@@ -716,7 +716,7 @@ async function bootShopMarketplace() {
                      pill.onclick = () => { if (typeof openMyBusinessDashboard === 'function') openMyBusinessDashboard(); };
                  } else {
                      label.textContent = 'Sell';
-                     pill.onclick = () => { if (window.mkOpenSell) window.mkOpenSell(); else NexusRouter.navigateTo('sell.html'); };
+                     pill.onclick = () => { let n = 0; const go = () => { if (window.mkOpenSell) window.mkOpenSell(); else if (n++ < 100) setTimeout(go, 150); }; go(); };
                  }
              } catch (err) {
                  console.warn('Could not check vendor status:', err.message);
