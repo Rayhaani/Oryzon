@@ -216,6 +216,7 @@ function svcWelcome(vendor, onDone) {
       }, function (e) { console.warn('Services rooms listener:', e && (e.code || e.message)); started = false; window.__svcRR = (window.__svcRR || 0) + 1; if (window.__svcRR <= 4) setTimeout(startRooms, 3000); });
     });
   }
+ setInterval(function () { try { var ov = document.getElementById('inbox-overlay'); if (!ov || ov.style.display === 'none') return; var t = X().inbox().tab, c = document.getElementById('inbox-list-' + t); if (c && c.querySelector('.inbox-empty-state') && window.svcInboxMerge(t, []).length) repaint(); } catch (e) {} }, 700);
   var origOpenInbox = window.openInboxOverlay;
   window.openInboxOverlay = function () { startRooms(); return origOpenInbox ? origOpenInbox.apply(this, arguments) : undefined; };
   if (me()) setTimeout(startRooms, 1500);
