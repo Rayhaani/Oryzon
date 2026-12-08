@@ -101,7 +101,7 @@
     if (window.openVendorChatOverlay) window.openVendorChatOverlay(which === 'selling' ? me() : other);
     return false;
   };
-  window.inboxSwitchMainTab = function (t, auto) {
+    window.inboxSwitchMainTab = function (t, auto) { var tp = document.getElementById('biz-tools-pane'); if (tp) tp.style.display = 'none'; var tt = document.getElementById('inbox-tab-tools'); if (tt) tt.classList.remove('active');
     if (!auto) picked = true;
     var up = t === 'updates'; if (!up) tab = t;
     ['buying', 'selling', 'updates'].forEach(function (k) { document.getElementById('inbox-tab-' + k).classList.toggle('active', t === k); });
