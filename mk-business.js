@@ -89,12 +89,12 @@
     c.innerHTML = th.map(function (t) { return NX.inboxItemHTML(t, which, '#' + which + ':' + encodeURIComponent(t.otherId), 'mkInboxOpen', null); }).join('');
     NX.fillAvatars(c, userPic);
   }
-  async function refresh(which) {
-    var c = document.getElementById('inbox-list-' + which); var arr = which === 'buying' ? buying : selling;
+    async function refresh(which, n) {
+    var c = document.getElementById('inbox-list-' + which); var arr = which === 'buying' ? buying : selling; n = n || 0;
     if (!arr.length) c.innerHTML = '<div class="inbox-empty-state">Loading...</div>';
-    try { var r = await loadThreads(which); if (which === 'buying') buying = r; else selling = r; render(which); }
-    catch (e) { if (!arr.length) c.innerHTML = '<div class="inbox-empty-state">Could not load chats. (' + (e.code || e.message || 'error') + ')</div>'; }
-  }
+    try { if (typeof guaranteeAuth === 'function') await guaranteeAuth(); var r = await loadThreads(which); if (which === 'buying') buying = r; else selling = r; render(which); }
+    catch (e) { if (e.code === 'permission-denied' && n < 10) { setTimeout(function () { refresh(which, n + 1); }, 1000); return; } if (!arr.length) c.innerHTML = '<div class="inbox-empty-state">Could not load chats. (' + (e.code || e.message || 'error') + ')</div>'; }
+    }
   window.mkInboxOpen = function (href) {
     var p = String(href).replace('#', '').split(':'), which = p[0], other = decodeURIComponent(p[1] || '');
     if (which === 'selling') window.__mkAdminWith = other;
