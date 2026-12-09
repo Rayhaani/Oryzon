@@ -12848,7 +12848,7 @@ async function loadInboxBuying() {
         await inboxWaitForAuth();
         const snap = await firebase.firestore().collection('vendorChats').where('customerId', '==', myUsername).get();
         const threads = [];
-        snap.forEach(doc => { if (doc.data().vendorId && doc.data().source !== 'market') threads.push({ chatDocId: doc.id, ...doc.data() }); });
+         snap.forEach(doc => { if (doc.data().vendorId && doc.data().vendorId !== doc.data().customerId) threads.push({ chatDocId: doc.id, ...doc.data() }); });
         threads.sort((a, b) => (b.lastActive || 0) - (a.lastActive || 0));
 
         inboxBuyingThreads = await Promise.all(threads.map(async t => {
@@ -12882,7 +12882,7 @@ async function loadInboxSelling() {
         await inboxWaitForAuth();
         const snap = await firebase.firestore().collection('vendorChats').where('vendorId', '==', myUsername).get();
         const threads = [];
-        snap.forEach(doc => { if (doc.data().customerId && doc.data().source !== 'market') threads.push({ chatDocId: doc.id, ...doc.data() }); });
+                snap.forEach(doc => { if (doc.data().customerId && doc.data().vendorId !== doc.data().customerId) threads.push({ chatDocId: doc.id, ...doc.data() }); });
         threads.sort((a, b) => (b.lastActive || 0) - (a.lastActive || 0));
 
         inboxSellingThreads = await Promise.all(threads.map(async t => {
