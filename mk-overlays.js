@@ -16,14 +16,17 @@
   window.MK_MARKETS = MARKETS;
   var me = function () { return localStorage.getItem('nexus_user_session') || ''; };
   var fs = null;
-  function getFs() {
+    function getFs() {
     if (fs) return fs;
-    fs = Promise.all([import("https://www.gstatic.com/firebasejs/11.0.0/firebase-app.js"), import("https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js")]).then(function (m) {
+    fs = Promise.all([import("https://www.gstatic.com/firebasejs/11.0.0/firebase-app.js"), import("https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js"), import("https://www.gstatic.com/firebasejs/11.0.0/firebase-auth.js")]).then(function (m) {
       var app = m[0].getApps().length ? m[0].getApp() : m[0].initializeApp(CFG);
-      return { m: m[1], db: m[1].getFirestore(app) };
-    });
+      var au = m[2].getAuth(app);
+      return (au.authStateReady ? au.authStateReady() : Promise.resolve()).catch(function () {}).then(function () {
+        return { m: m[1], db: m[1].getFirestore(app) };
+      });
+    }).catch(function (e) { fs = null; throw e; });
     return fs;
-  }
+    }
   window.mkGetFs = getFs;
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' }[c]; }); }
   function toast(t) { var d = document.createElement('div'); d.className = 'mk-toast'; d.textContent = t; document.body.appendChild(d); setTimeout(function () { d.remove(); }, 2600); }
