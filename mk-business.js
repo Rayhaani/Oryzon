@@ -54,8 +54,21 @@
       var js = new TextDecoder().decode(pt); try { return JSON.parse(js).text || 'Message'; } catch (e) { return js; }
     } catch (e) { return 'Message'; }
   }
+  function mkAuthReady() {
+    return new Promise(function (res) {
+      try {
+        if (typeof guaranteeAuth === 'function') { guaranteeAuth().then(function () { res(true); }, function () { res(false); }); return; }
+        var a = firebase.auth(), real = function (u) { return u && !u.isAnonymous; };
+        if (real(a.currentUser)) return res(true);
+        var done = false, un = null, t = setTimeout(function () { fin(false); }, 12000);
+        function fin(ok) { if (done) return; done = true; clearTimeout(t); try { un && un(); } catch (e) {} res(ok); }
+        un = a.onAuthStateChanged(function (u) { if (real(u)) fin(true); });
+      } catch (e) { res(false); }
+    });
+  }
   async function loadThreads(kind) {
     var F = await FS(), m = F.m, u = me(), mine = kind === 'buying' ? 'customerId' : 'vendorId', other = kind === 'buying' ? 'vendorId' : 'customerId';
+    await mkAuthReady();
     var snap = await m.getDocs(m.query(m.collection(F.db, 'vendorChats'), m.where(mine, '==', u)));
     var ts = []; snap.forEach(function (d) { var x = d.data(); if (x[other] && x.source === 'market') ts.push(Object.assign({ chatDocId: d.id }, x)); });
     /* marketplace chats now live in the shared chat-interior rooms (personalChats, flagged source:'market') */
