@@ -54,18 +54,17 @@
       var js = new TextDecoder().decode(pt); try { return JSON.parse(js).text || 'Message'; } catch (e) { return js; }
     } catch (e) { return 'Message'; }
   }
-  function mkAuthReady() {
+    function mkAuthReady() {
     return new Promise(function (res) {
-      try {
-        if (typeof guaranteeAuth === 'function') { guaranteeAuth().then(function () { res(true); }, function () { res(false); }); return; }
-        var a = firebase.auth(), real = function (u) { return u && !u.isAnonymous; };
-        if (real(a.currentUser)) return res(true);
-        var done = false, un = null, t = setTimeout(function () { fin(false); }, 12000);
-        function fin(ok) { if (done) return; done = true; clearTimeout(t); try { un && un(); } catch (e) {} res(ok); }
-        un = a.onAuthStateChanged(function (u) { if (real(u)) fin(true); });
-      } catch (e) { res(false); }
+      var real = function (u) { return u && !u.isAnonymous; }, a = null;
+      try { a = firebase.auth(); } catch (e) { return res(false); }
+      if (real(a.currentUser)) return res(true);
+      var done = false, un = null, t = setTimeout(function () { fin(false); }, 12000);
+      function fin(ok) { if (done) return; done = true; clearTimeout(t); try { un && un(); } catch (e) {} res(ok); }
+      un = a.onAuthStateChanged(function (u) { if (real(u)) fin(true); });
+      try { if (typeof guaranteeAuth === 'function') guaranteeAuth().catch(function () {}); } catch (e) {}
     });
-  }
+    }
   async function loadThreads(kind) {
     var F = await FS(), m = F.m, u = me(), mine = kind === 'buying' ? 'customerId' : 'vendorId', other = kind === 'buying' ? 'vendorId' : 'customerId';
     await mkAuthReady();
@@ -102,12 +101,16 @@
     c.innerHTML = th.map(function (t) { return NX.inboxItemHTML(t, which, '#' + which + ':' + encodeURIComponent(t.otherId), 'mkInboxOpen', null); }).join('');
     NX.fillAvatars(c, userPic);
   }
-      async function refresh(which) {
+     async function refresh(which, tries) {
+    tries = tries || 0;
     var c = document.getElementById('inbox-list-' + which); var arr = which === 'buying' ? buying : selling;
-    if (!arr.length) c.innerHTML = '<div class="inbox-empty-state">Loading...</div>';
+    if (!arr.length && !tries) c.innerHTML = '<div class="inbox-empty-state">Loading...</div>';
     try { var r = await loadThreads(which); if (which === 'buying') buying = r; else selling = r; render(which); }
-    catch (e) { if (!arr.length) c.innerHTML = '<div class="inbox-empty-state">Could not load chats. (' + (e.code || e.message || 'error') + ')</div>'; }
-      }
+    catch (e) {
+      if (tries < 3 && e && (e.code === 'permission-denied' || /permission/i.test(e.message || ''))) { setTimeout(function () { refresh(which, tries + 1); }, 1500 * (tries + 1)); return; }
+      if (!arr.length) c.innerHTML = '<div class="inbox-empty-state">Could not load chats. (' + (e.code || e.message || 'error') + ')</div>';
+    }
+     }   
   window.mkInboxOpen = function (href) {
     var p = String(href).replace('#', '').split(':'), which = p[0], other = decodeURIComponent(p[1] || '');
     if (which === 'selling') window.__mkAdminWith = other;
