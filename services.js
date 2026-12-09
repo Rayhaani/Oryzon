@@ -7937,6 +7937,7 @@ function nxEnsureShells() {
     } catch (e) { console.error('nxEnsureShells', e); }
 }
 function mbEnsureShell() {
+       document.querySelectorAll('#my-business-overlay[data-mk], #inbox-overlay[data-mk]').forEach(e => e.remove());
     const ov = $id('my-business-overlay'); if (!ov || !window.NXShared) return;
     ov.querySelectorAll(':scope > script').forEach(x => x.remove());
     if (ov.querySelector('.mb6-top') && $id('mb6-tabs') && $id('mb-tab-overview') && $id('mb-tab-gallery') && $id('mb-tab-ads')) return;
