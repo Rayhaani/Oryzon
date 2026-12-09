@@ -3727,7 +3727,7 @@ document.getElementById("story-action-order-btn").addEventListener("click", (e) 
         // AUTO-CHECK WARNINGS ON LOAD
     const sessionUser = localStorage.getItem('nexus_user_session');
     if (sessionUser) checkProviderWarnings(sessionUser);
-    if (sessionUser) checkProviderApprovalStatus();
+        if (sessionUser) (typeof guaranteeAuth === 'function' ? guaranteeAuth() : Promise.resolve()).catch(function () {}).then(function () { checkProviderApprovalStatus(); });
     
     // Initialize push notifications
     initPushNotifications();
@@ -9040,6 +9040,7 @@ async function handlePostServiceBtnClick() {
     /* known from the last visit → open instantly, never wait for the network */
     let approved = !!mbApprovedProviderData;
     if (!approved && u) { try { approved = localStorage.getItem('np_mb_ok_' + u) === '1'; } catch (e) {} }
+           showGlobalToast('⏳ Checking your business...');
     if (!approved && u) {
         /* status unknown (first visit on this device): wait for the check, but never more than 5 seconds */
         let timedOut = false;
