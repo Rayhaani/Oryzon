@@ -12373,6 +12373,7 @@ window.mbRenderMenuItem = mbRenderMenuItem;
 window.openMyBusinessDashboard = openMyBusinessDashboard;
 window.closeMyBusinessDashboard = closeMyBusinessDashboard;
 window.mbSwitchTab = mbSwitchTab;
+   window.__svcMbSwitchTab = mbSwitchTab;
 window.mbRenderBookingsTab = mbRenderBookingsTab;
 window.mbBookingUrgency = mbBookingUrgency;
 window.mbRenderBookingsList = mbRenderBookingsList;
