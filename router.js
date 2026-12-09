@@ -586,7 +586,7 @@
         try {
             let html = pageCache.get(targetPath);
             if (!html) {
-                const response = await fetch(url, { credentials: 'same-origin' });
+                const response = await fetch(url, { credentials: 'same-origin', cache: 'no-cache' });
                 if (!response.ok) throw new Error('Fetch failed with status ' + response.status);
                 html = await response.text();
                 pageCache.set(targetPath, html);
@@ -735,7 +735,7 @@ currentContentEl.style.removeProperty('visibility');
         prefetchedPaths.add(targetPath);
 
         if (!pageCache.has(targetPath)) {
-            fetch(targetPath, { credentials: 'same-origin' })
+                        fetch(targetPath, { credentials: 'same-origin', cache: 'no-cache' })
                 .then(function (res) { return res.ok ? res.text() : null; })
                 .then(function (html) { if (html) pageCache.set(targetPath, html); })
                 .catch(function () { prefetchedPaths.delete(targetPath); });
