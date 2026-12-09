@@ -12951,13 +12951,15 @@ window.performInboxSearch = performInboxSearch;
 function inboxWaitForAuth() {
     return new Promise(res => {
         const a = firebase.auth();
-        if (a.currentUser) return res(true);
-        const un = a.onAuthStateChanged(async u => {
-            un();
-            if (u) return res(true);
-            try { if (await guaranteeAuth()) return res(true); } catch (e) {}
-            try { await a.signInAnonymously(); res(true); } catch (e) { res(false); }
+        const real = u => u && !u.isAnonymous;
+        if (real(a.currentUser)) return res(true);
+        let done = false, timer = null;
+        const finish = ok => { if (done) return; done = true; clearTimeout(timer); un(); res(ok); };
+        const un = a.onAuthStateChanged(u => {
+            if (real(u)) return finish(true);
+            (u ? refreshAuthToken() : guaranteeAuth()).catch(() => {});
         });
+        timer = setTimeout(() => finish(false), 15000);
     });
 }
 
