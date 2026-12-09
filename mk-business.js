@@ -288,7 +288,7 @@
     }
   };
   function greet() { var h = new Date().getHours(); return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'; }
-  window.mbSwitchTab = function (t) { bz.tab = t; drawBiz(); var o = document.getElementById('my-business-overlay'), tp = o.querySelector('.mb6-top'); o.scrollTop = Math.min(o.scrollTop, tp ? tp.offsetHeight : 0); var a = document.getElementById('mb-tab-' + t); if (a && a.scrollIntoView) a.scrollIntoView({ inline: 'center', block: 'nearest' }); };
+  window.mbSwitchTab = function (t) { var _o = document.getElementById('my-business-overlay'); if (_o && !_o.hasAttribute('data-mk') && window.__svcMbSwitchTab) return window.__svcMbSwitchTab(t); bz.tab = t; drawBiz(); var o = document.getElementById('my-business-overlay'), tp = o.querySelector('.mb6-top'); o.scrollTop = Math.min(o.scrollTop, tp ? tp.offsetHeight : 0); var a = document.getElementById('mb-tab-' + t); if (a && a.scrollIntoView) a.scrollIntoView({ inline: 'center', block: 'nearest' }); };
   window.mbOpenAddItem = function () { window.mkOpenSell && window.mkOpenSell(); };
   window.mbViewStore = function () { if (window.openStoreFrontOverlay) window.openStoreFrontOverlay(me()); };
   window.mbShareStore = function () { var url = location.origin + location.pathname + '?store=' + encodeURIComponent(me()); if (navigator.share) navigator.share({ title: (bz.v.storeName || me()) + ' on Nexus', url: url }).catch(function () {}); else if (navigator.clipboard) navigator.clipboard.writeText(url).then(function () { toast('Store link copied'); }); };
