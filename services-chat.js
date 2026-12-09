@@ -198,7 +198,8 @@ function svcWelcome(vendor, onDone) {
         var b = [], s = [];
         snap.forEach(function (doc) {
           var x = doc.data();
-          if (String(doc.id).indexOf('~svc~') < 0 || x.source !== 'services' || !x.marketVendor || !x.marketBuyer || x.marketVendor === x.marketBuyer || !x.lastMessageTime) return;
+          var isSvc = String(doc.id).indexOf('~svc~') > -1, isBiz = String(doc.id).indexOf('~biz~') > -1;
+          if ((!isSvc && !isBiz) || !x.marketVendor || !x.marketBuyer || x.marketVendor === x.marketBuyer || !x.lastMessageTime) return;
           var buyer = x.marketBuyer === u, other = buyer ? x.marketVendor : x.marketBuyer;
           var t = { chatDocId: doc.id, vendorId: x.marketVendor, customerId: x.marketBuyer, otherId: other, source: 'services', _svc: true,
             lastActive: +x.lastMessageTime || 0, lastText: x.lastMessage || '', botActive: x.botActive,
