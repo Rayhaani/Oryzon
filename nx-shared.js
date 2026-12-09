@@ -259,6 +259,7 @@
      services.html has #mb-publish-banner / #mb-panel-menu, marketplace never does. */
   NX.section = function () {
     try { var ev = window.event, ov = ev && ev.target && ev.target.closest ? ev.target.closest('#my-business-overlay, #inbox-overlay') : null; if (ov) return ov.hasAttribute('data-mk') ? 'mk' : 'svc'; } catch (e) {}
+         var _pg = (location.pathname.split('/').pop() || '').toLowerCase(); if (/services/.test(_pg)) return 'svc'; if (/shop/.test(_pg)) return 'mk';
     if (document.getElementById('mb-publish-banner') || document.getElementById('mb-panel-menu') || document.getElementById('mb-bookings-banner')) return 'svc';
     if (document.querySelector('#my-business-overlay[data-mk]')) return 'mk';
     return /services/i.test((location.pathname.split('/').pop() || '') + location.hash) ? 'svc' : 'mk';
