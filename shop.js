@@ -694,6 +694,8 @@ async function bootShopMarketplace() {
              const pill = document.getElementById('sellPill');
              const label = document.getElementById('sellPillText');
              if (!username || !pill || !label) return;
+                         window.mkSellClick = function (e) { if (e) { e.preventDefault(); e.stopPropagation(); } let n = 0; const go = () => { if (window.mkOpenSell) window.mkOpenSell(); else if (n++ < 100) setTimeout(go, 150); }; go(); return false; };
+             pill.onclick = window.mkSellClick;
 
              try {
                  let isVendor = false;
@@ -713,10 +715,10 @@ async function bootShopMarketplace() {
 
                  if (isVendor) {
                      label.textContent = 'My Business';
-                     pill.onclick = () => { if (typeof openMyBusinessDashboard === 'function') openMyBusinessDashboard(); };
+                     pill.onclick = function (e) { if (e) { e.preventDefault(); e.stopPropagation(); } if (typeof openMyBusinessDashboard === 'function') openMyBusinessDashboard(); return false; };
                  } else {
                      label.textContent = 'Sell';
-                     pill.onclick = () => { let n = 0; const go = () => { if (window.mkOpenSell) window.mkOpenSell(); else if (n++ < 100) setTimeout(go, 150); }; go(); };
+                     pill.onclick = mkSellClick;
                  }
              } catch (err) {
                  console.warn('Could not check vendor status:', err.message);
