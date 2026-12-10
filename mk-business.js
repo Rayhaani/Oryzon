@@ -156,6 +156,7 @@
 
   /* ═════════════ MY BUSINESS (same shell + panels as services) ═════════════ */
   var bz = { tab: 'overview', v: {}, products: [], reviews: [], chats: [], q: '', warm: false };
+     window.mkOpenAds = function (newAd) { var n = 0; (function go() { var f = newAd ? window.mkAdsPromote : window.mkAdsManager; if (f) { newAd ? f({}) : f(); } else if (n++ < 60) setTimeout(go, 150); })(); };
     var TABS = [['overview', 'Overview'], ['ads', 'Ads'], ['products', 'Products'], ['customers', 'Customers'], ['insights', 'Earnings'], ['reviews', 'Reviews'], ['gallery', 'Gallery']];
   /* instant open: last known dashboard data is kept on this device and shown at once while fresh data loads */
   function ckey() { return 'mk_bz_' + me(); }
@@ -266,9 +267,10 @@
          ads: function (b) {
       b.innerHTML = '<div class="mb-glass-card" style="border-radius:16px;padding:16px;"><div style="font-size:15px;font-weight:800;color:#fff;">Ads</div><div style="font-size:12.5px;color:#8a8a8a;margin:4px 0 14px;">Promote your store or products to reach more buyers.</div><div style="display:flex;gap:10px;"><button type="button" onclick="window.mkAdsPromote&&mkAdsPromote({})" style="flex:1;border:none;border-radius:12px;padding:12px;font-weight:800;color:#1a1205;background:linear-gradient(100deg,#EFCF98 0%,#E3BC82 32%,#C99A5B 64%,#A06A33 100%);">Create ad</button><button type="button" onclick="window.mkAdsManager&&mkAdsManager()" style="flex:1;border:1px solid rgba(255,255,255,.15);border-radius:12px;padding:12px;font-weight:700;color:#fff;background:transparent;">Manage ads</button></div></div>';
     },
-       ads: function (b) {
-      b.innerHTML = '<div class="mb-glass-card" style="border-radius:16px;padding:16px;"><div style="font-size:15px;font-weight:800;color:#fff;">Ads</div><div style="font-size:12.5px;color:#8a8a8a;margin:4px 0 14px;">Promote your store or products to reach more buyers.</div><div style="display:flex;gap:10px;"><button type="button" onclick="window.mkAdsPromote&&mkAdsPromote({})" style="flex:1;border:none;border-radius:12px;padding:12px;font-weight:800;color:#1a1205;background:linear-gradient(100deg,#EFCF98 0%,#E3BC82 32%,#C99A5B 64%,#A06A33 100%);">Create ad</button><button type="button" onclick="window.mkAdsManager&&mkAdsManager()" style="flex:1;border:1px solid rgba(255,255,255,.15);border-radius:12px;padding:12px;font-weight:700;color:#fff;background:transparent;">Manage ads</button></div></div>';
-    },
+         ads: function (b) {
+      NX.adsPanel(b, { title: 'Get more sales with Ads', text: 'Promote your store or a product on the home banner, in search, in your category and on similar stores. You pay only for real views and clicks. Uses the same Ad credit as services.', openJs: 'mkOpenAds' });
+      NX.adsSummary(document.getElementById('mb-ads-summary'), window.svcAds || null, 'Chats & enquiries');
+    },  
     gallery: function (b) {
       var items = []; bz.products.forEach(function (p) { (p.images && p.images.length ? p.images : [p.image]).filter(Boolean).forEach(function (u, k) { items.push({ u: u, id: p.id, k: k }); }); });
       var trash = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>';
