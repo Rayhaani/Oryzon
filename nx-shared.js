@@ -257,7 +257,36 @@
   /* ───────────── section router: marketplace and services define globals with the same names ───────────── */
   /* Which section is on screen? Decided by the page's own DOM (works in the SPA even when the URL does not change):
      services.html has #mb-publish-banner / #mb-panel-menu, marketplace never does. */
-  NX.section = function () {
+    NX.adsPanel = function (host, cfg) {
+    if (!host) return;
+    host.innerHTML = '<div style="background:linear-gradient(135deg,rgba(227,196,141,.16),rgba(227,196,141,0));border:1px solid rgba(227,196,141,.25);border-radius:16px;padding:16px;margin-bottom:14px;">' +
+      '<div style="font-size:16px;font-weight:800;color:#fff;">' + cfg.title + '</div>' +
+      '<div style="font-size:12.5px;color:#8a8a8a;margin-top:4px;line-height:1.5">' + cfg.text + '</div>' +
+      '<div style="display:flex;gap:10px;margin-top:14px;"><button type="button" onclick="' + cfg.openJs + '(true)" style="flex:1;border:0;border-radius:12px;padding:13px;font-weight:800;font-size:14px;color:#1a1204;background:linear-gradient(100deg,#EFCF98 0%,#E3BC82 32%,#C99A5B 64%,#A06A33 100%)">Promote now</button>' +
+      '<button type="button" onclick="' + cfg.openJs + '(false)" style="flex:1;border:1px solid #2a2a2a;border-radius:12px;padding:13px;font-weight:700;font-size:14px;color:#fff;background:#101010">Ads manager</button></div></div>' +
+      '<div id="mb-ads-summary"></div>';
+  };
+  NX.adsSummary = async function (box, api, enqLabel) {
+    if (!box) return;
+    var grey = 'color:#8a8a8a;font-size:13px';
+    box.innerHTML = '<div style="' + grey + ';padding:8px 2px">Loading…</div>';
+    var n = 0;
+    while (!api && n++ < 80) { await new Promise(function (r) { setTimeout(r, 150); }); api = window.svcAds; }
+    if (!api) { box.innerHTML = '<div style="' + grey + '">Could not load Ads. Check your connection.</div>'; return; }
+    try {
+      var t = await api.summary(), u = api.usd;
+      var ic = function (d) { return '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">' + d + '</svg>'; };
+      box.innerHTML = NX.statGrid([
+        [ic('<path d="M3 12h4l3-8 4 16 3-8h4"/>'), 'mb-ad-s1', 'Live ads', t.live],
+        [ic('<circle cx="12" cy="12" r="9"/>'), 'mb-ad-s2', 'Views', Math.round(t.impressions).toLocaleString()],
+        [ic('<path d="M5 3l14 9-6 2-3 6z"/>'), 'mb-ad-s3', 'Clicks', Math.round(t.clicks).toLocaleString()],
+        [ic('<path d="M21 15a3 3 0 0 1-3 3H8l-5 4V6a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3z"/>'), 'mb-ad-s4', enqLabel || 'Bookings & chats', t.enquiries],
+        [ic('<path d="M12 2v20M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>'), 'mb-ad-s5', 'Spent', u(t.spentCents)],
+        [ic('<rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20"/>'), 'mb-ad-s6', 'Ad credit', u(t.balanceCents)]
+      ]);
+    } catch (e) { box.innerHTML = '<div style="' + grey + '">' + (e && e.message ? e.message : 'Could not load') + '</div>'; }
+  };
+   NX.section = function () {
     try { var ev = window.event, ov = ev && ev.target && ev.target.closest ? ev.target.closest('#my-business-overlay, #inbox-overlay') : null; if (ov) return ov.hasAttribute('data-mk') ? 'mk' : 'svc'; } catch (e) {}
          var _pg = (location.pathname.split('/').pop() || '').toLowerCase(); if (/services/.test(_pg)) return 'svc'; if (/shop/.test(_pg)) return 'mk';
     if (document.getElementById('mb-publish-banner') || document.getElementById('mb-panel-menu') || document.getElementById('mb-bookings-banner')) return 'svc';
