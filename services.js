@@ -780,20 +780,10 @@ async function mbRemoveExtraService(key) {
 
 /* My Business → Ads tab */
 async function mbRenderAdsTab() {
-    const box = $id('mb-ads-summary'); if (!box) return;
-    box.innerHTML = '<div style="color:#8a8a8a;font-size:13px;padding:8px 2px">Loading…</div>';
-    const ok = await svcAdsLoad(); if (!ok) { box.innerHTML = '<div style="color:#8a8a8a;font-size:13px">Could not load Ads. Check your connection.</div>'; return; }
-    try {
-        const t = await window.svcAds.summary(), u = window.svcAds.usd;
-        box.innerHTML = NXShared.statGrid ? NXShared.statGrid([
-            ['<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>', 'mb-ad-s1', 'Live ads', t.live],
-            ['<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/></svg>', 'mb-ad-s2', 'Views', Math.round(t.impressions).toLocaleString()],
-            ['<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 3l14 9-6 2-3 6z"/></svg>', 'mb-ad-s3', 'Clicks', Math.round(t.clicks).toLocaleString()],
-            ['<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a3 3 0 0 1-3 3H8l-5 4V6a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3z"/></svg>', 'mb-ad-s4', 'Bookings & chats', t.enquiries],
-            ['<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>', 'mb-ad-s5', 'Spent', u(t.spentCents)],
-            ['<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20"/></svg>', 'mb-ad-s6', 'Ad credit', u(t.balanceCents)]
-        ]) : '';
-    } catch (e) { box.innerHTML = '<div style="color:#8a8a8a;font-size:13px">' + (e && e.message ? e.message : 'Could not load') + '</div>'; }
+    NXShared.adsPanel($id('mb-panel-ads'), { title: 'Get more bookings with Ads', text: 'Promote your profile or a service on the home banner, in search, in your category and on similar profiles. You pay only for real views and clicks. Uses the same Ad credit as the marketplace.', openJs: 'mbOpenAds' });
+    const ok = await svcAdsLoad();
+    if (!ok) { const b = $id('mb-ads-summary'); if (b) b.innerHTML = '<div style="color:#8a8a8a;font-size:13px">Could not load Ads. Check your connection.</div>'; return; }
+    await NXShared.adsSummary($id('mb-ads-summary'), window.svcAds, 'Bookings & chats');
 }
 function mbOpenAds(newAd) {
     svcAdsLoad().then(ok => { if (!ok) { showGlobalToast('⚠️ Ads could not load'); return; } newAd ? window.svcAds.promote({}) : window.svcAds.manager(); });
