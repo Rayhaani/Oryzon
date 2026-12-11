@@ -127,6 +127,7 @@
       '<div class="mk-s2-f">' +
       '<div><label class="mk-lab">Title</label><div class="mk-fld"><input id="mk-s2-name" maxlength="80" placeholder="What are you selling?"></div></div>' +
       '<div class="mk-r2 mk-pc"><div><label class="mk-lab">Price</label><div class="mk-fld" style="gap:4px"><select id="mk-s2-cur" class="mk-cur">' + CURS.map(function (c) { return '<option value="' + c[0] + '">' + c[1] + '</option>'; }).join('') + '</select><input id="mk-s2-price" type="number" inputmode="decimal" placeholder="0"></div></div><div><label class="mk-lab">Condition</label><div class="mk-fld"><select id="mk-s2-cond"><option>New</option><option>Fairly used</option></select></div></div></div>' +
+            '<div class="mk-r2 mk-pc"><div><label class="mk-lab">Stock quantity</label><div class="mk-fld"><input id="mk-s2-stock" type="number" inputmode="numeric" min="0" placeholder="0"></div></div><div><label class="mk-lab">Cost price</label><div class="mk-fld"><input id="mk-s2-cost" type="number" inputmode="decimal" min="0" placeholder="0"></div></div></div>' +
       '<div><label class="mk-lab">Category</label><div class="mk-fld"><select id="mk-s2-cat"></select></div></div>' +
       '<div><label class="mk-lab">Description</label><div class="mk-fld" style="align-items:flex-start"><textarea id="mk-s2-desc" rows="2" placeholder="Colour, size, what\'s included…"></textarea></div></div>' +
       '<div style="position:relative"><label class="mk-lab" style="display:flex;justify-content:space-between;align-items:center">Location <button class="gps" id="mk-s2-gps" style="float:none;color:#E3C48D;font-weight:700;font-size:12.5px;background:none;border:0;cursor:pointer"><i class="fa-solid fa-location-crosshairs"></i> Use my location</button></label><div class="mk-fld"><input id="mk-s2-loc" autocomplete="off" placeholder="Search city, town or area"></div><div id="mk-s2-sug" class="mk-sug"></div><div class="mk-fld" style="margin-top:8px"><input id="mk-s2-area" placeholder="Street / landmark (optional)"></div>' +
@@ -201,8 +202,9 @@
       imgs = await Promise.all(imgs.map(function (p) { return uploadPhoto(p, u); }));
       if (lat != null) { lat = r2(lat); lng = r2(lng); }
       var area = g('#mk-s2-area');
+            var stk = g('#mk-s2-stock'), stockN = stk === '' ? null : Math.max(0, Math.floor(Number(stk) || 0));
       var data = {
-        name: name, price: sym + Number(price).toLocaleString(), priceValue: Number(price), currency: (CURS.filter(function (c) { return c[0] === sym; })[0] || [sym, sym])[1], description: g('#mk-s2-desc'), category: g('#mk-s2-cat'), market: eff, condition: g('#mk-s2-cond'), status: 'In stock',
+        name: name, price: sym + Number(price).toLocaleString(), priceValue: Number(price), currency: (CURS.filter(function (c) { return c[0] === sym; })[0] || [sym, sym])[1], description: g('#mk-s2-desc'), category: g('#mk-s2-cat'), market: eff, condition: g('#mk-s2-cond'), status: stockN === 0 ? 'Out of stock' : 'In stock', stock: stockN, costValue: Number(g('#mk-s2-cost')) || 0, lowStockAt: 10,
         country: cn, countryCode: pl ? pl.cc : '', city: city, state: st, lga: lg, location: [area, city, st && st !== city ? st : '', cn].filter(Boolean).join(', '), image: imgs[0], images: imgs, createdAt: m.serverTimestamp(), vendorId: u
       };
       if (lat != null) { data.lat = lat; data.lng = lng; data.geoExact = !!sellState.exact; }
