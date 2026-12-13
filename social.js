@@ -1368,7 +1368,7 @@ function setupHostLiveListeners(liveId) {
                 const d = doc.data();
                 const el = document.createElement('div');
                 el.className = 'live-chat-msg';
-                el.innerHTML = `<b>${d.author}</b>${d.text}`;
+                el.innerHTML = `<b>${nxEsc(d.author)}</b>${nxEsc(d.text)}`;
                 feed.appendChild(el);
             });
             feed.scrollTop = feed.scrollHeight;
