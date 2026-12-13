@@ -288,6 +288,7 @@ function initSocialPage() {
                 const headerAvatar = document.querySelector('.header-avatar-placeholder');
                 if (headerAvatar) {
                     const photo = data.userProfilePic || localStorage.getItem('userProfilePic');
+                                       headerAvatar.classList.toggle('is-brand', !photo || photo === window.NX_AV_BRAND);
                     if (photo) {
                         headerAvatar.innerHTML = `<img src="${photo}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">`;
                     } else {
@@ -1583,6 +1584,7 @@ function sendLiveReaction() {
         var h = document.querySelector('.header-avatar-placeholder'); if (!h) return;
         var a = getActive();
         var photo = a ? a.avatar : (user.photo || localStorage.getItem('userProfilePic') || '');
+         h.classList.toggle('is-brand', !photo || photo === window.NX_AV_BRAND);
         var name = a ? a.name : userName();
         if (photo) h.innerHTML = '<img src="' + esc(photo) + '" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">';
                 else { h.innerHTML = '<img src="' + window.NX_AV_BRAND + '" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">'; }
