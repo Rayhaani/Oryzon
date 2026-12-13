@@ -722,3 +722,48 @@ var SERVICES_SCRIPTS = [
 })();
 
 window.NX_AV_BRAND = window.NX_AV_BRAND || "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='48' cy='48' r='46' fill='%23F2C75C'/%3E%3Ccircle cx='52' cy='52' r='45' fill='%23262626'/%3E%3C/svg%3E";
+
+/* ============================================================
+   DEVICES & SESSIONS
+   Every phone/browser that is signed in gets a small record: users/{me}/sessions/{deviceId}.
+   "Settings & privacy → Devices & sessions" lists them and can log any of them out: removing a record signs
+   that device out at once (it is listening to its own record). A newly signed-in device simply creates its record.
+   ============================================================ */
+(function () {
+    if (window.__nxSessions) return; window.__nxSessions = true;
+    function devId() {
+        var d = null; try { d = localStorage.getItem('nx_device_id'); } catch (e) {}
+        if (!d) { d = 'd' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36); try { localStorage.setItem('nx_device_id', d); } catch (e) {} }
+        return d;
+    }
+    function describe() {
+        var ua = navigator.userAgent || '';
+        var os = /Android/i.test(ua) ? 'Android' : /iPhone|iPad|iPod/i.test(ua) ? 'iPhone' : /Windows/i.test(ua) ? 'Windows' : /Mac OS X/i.test(ua) ? 'Mac' : /Linux/i.test(ua) ? 'Linux' : 'Device';
+        var br = /Edg\//.test(ua) ? 'Edge' : /OPR\/|Opera/.test(ua) ? 'Opera' : /SamsungBrowser/.test(ua) ? 'Samsung Internet' : /Firefox/.test(ua) ? 'Firefox' : /Chrome\//.test(ua) ? (navigator.brave ? 'Brave' : 'Chrome') : /Safari/.test(ua) ? 'Safari' : 'Browser';
+        return br + ' on ' + os;
+    }
+    function forceLogout() {
+        try { ['nexus_user_session', 'nexus_custom_token', 'nexus_token_pending', 'nx_sess_ok'].forEach(function (k) { localStorage.removeItem(k); }); } catch (e) {}
+        var go = function () { try { (window.top || window).location.href = new URL('login.html', location.href).href; } catch (e) { location.href = 'login.html'; } };
+        try { firebase.auth().signOut().then(go, go); } catch (e) { go(); }
+    }
+    function start() {
+        var me = null; try { me = localStorage.getItem('nexus_user_session'); } catch (e) {}
+        if (!me || typeof db === 'undefined') return;
+        var id = devId(), ref = db.collection('users').doc(me).collection('sessions').doc(id);
+        var known = function () { try { return localStorage.getItem('nx_sess_ok') === '1'; } catch (e) { return false; } };
+        ref.get().then(function (s) {
+            var now = Date.now();
+            if (!s.exists) {
+                if (known()) { forceLogout(); return; }                  // this device was logged out from another phone
+                ref.set({ deviceId: id, device: describe(), createdAt: now, lastActive: now }, { merge: true });
+                try { localStorage.setItem('nx_sess_ok', '1'); } catch (e) {}
+            } else {
+                try { localStorage.setItem('nx_sess_ok', '1'); } catch (e) {}
+                if (now - ((s.data() || {}).lastActive || 0) > 10 * 60 * 1000) ref.set({ lastActive: now }, { merge: true });
+            }
+        }).catch(function () { /* offline or not allowed: try again next time */ });
+        ref.onSnapshot(function (s) { if (!s.exists && known()) forceLogout(); }, function () { });
+    }
+    try { firebase.auth().onAuthStateChanged(function (u) { if (u) start(); }); } catch (e) { /* auth not ready */ }
+})();
