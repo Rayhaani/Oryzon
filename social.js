@@ -2615,8 +2615,8 @@ window.nxDataSaver = function () { try { return localStorage.getItem('nx_data_sa
 })();
 
 const NexusSettings = (function () {
-    var ICONS = {"user": "<path d=\"M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0\"/><path d=\"M9 10a3 3 0 1 0 6 0a3 3 0 1 0 -6 0\"/><path d=\"M6.168 18.849a4 4 0 0 1 3.832 -2.849h4a4 4 0 0 1 3.834 2.855\"/>", "lock": "<path d=\"M5 13a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-6\"/><path d=\"M11 16a1 1 0 1 0 2 0a1 1 0 0 0 -2 0\"/><path d=\"M8 11v-4a4 4 0 1 1 8 0v4\"/>", "muted": "<path d=\"M9.346 5.353c.21 -.129 .428 -.246 .654 -.353a2 2 0 1 1 4 0a7 7 0 0 1 4 6v3m-1 3h-13a4 4 0 0 0 2 -3v-3a6.996 6.996 0 0 1 1.273 -3.707\"/><path d=\"M9 17v1a3 3 0 0 0 6 0v-1\"/><path d=\"M3 3l18 18\"/>", "sliders": "<path d=\"M12 6a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\"/><path d=\"M4 6l8 0\"/><path d=\"M16 6l4 0\"/><path d=\"M6 12a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\"/><path d=\"M4 12l2 0\"/><path d=\"M10 12l10 0\"/><path d=\"M15 18a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\"/><path d=\"M4 18l11 0\"/><path d=\"M19 18l1 0\"/>", "saver": "<path d=\"M4 6a8 3 0 1 0 16 0a8 3 0 1 0 -16 0\"/><path d=\"M4 6v6a8 3 0 0 0 16 0v-6\"/><path d=\"M4 12v6a8 3 0 0 0 16 0v-6\"/>", "eyeoff": "<path d=\"M10.585 10.587a2 2 0 0 0 2.829 2.828\"/><path d=\"M16.681 16.673a8.717 8.717 0 0 1 -4.681 1.327c-3.6 0 -6.6 -2 -9 -6c1.272 -2.12 2.712 -3.678 4.32 -4.674m2.86 -1.146a9.055 9.055 0 0 1 1.82 -.18c3.6 0 6.6 2 9 6c-.666 1.11 -1.379 2.067 -2.138 2.87\"/><path d=\"M3 3l18 18\"/>", "logout": "<path d=\"M14 8v-2a2 2 0 0 0 -2 -2h-7a2 2 0 0 0 -2 2v12a2 2 0 0 0 2 2h7a2 2 0 0 0 2 -2v-2\"/><path d=\"M9 12h12l-3 -3\"/><path d=\"M18 15l3 -3\"/>", "right": "<path d=\"M9 6l6 6l-6 6\"/>", "left": "<path d=\"M15 6l-6 6l6 6\"/>", "x": "<path d=\"M18 6l-12 12\"/><path d=\"M6 6l12 12\"/>", "search": "<path d=\"M3 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0\"/><path d=\"M21 21l-6 -6\"/>", "check": "<path d=\"M5 12l5 5l10 -10\"/>", "tune": "<path d=\"M16 18a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2m0 -12a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2m-7 12a6 6 0 0 1 6 -6a6 6 0 0 1 -6 -6a6 6 0 0 1 -6 6a6 6 0 0 1 6 6\"/>", "info": "<path d=\"M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0\"/><path d=\"M12 9h.01\"/><path d=\"M11 12h1v4h1\"/>"};
-    var ov = null, watch = null, stack = ['main'], user = {}, busy = false, mutedTab = 'posts', query = '', searchOpen = false, dirty = false;
+    var ICONS = {"user": "<path d=\"M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0\"/><path d=\"M9 10a3 3 0 1 0 6 0a3 3 0 1 0 -6 0\"/><path d=\"M6.168 18.849a4 4 0 0 1 3.832 -2.849h4a4 4 0 0 1 3.834 2.855\"/>", "lock": "<path d=\"M5 13a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-6\"/><path d=\"M11 16a1 1 0 1 0 2 0a1 1 0 0 0 -2 0\"/><path d=\"M8 11v-4a4 4 0 1 1 8 0v4\"/>", "muted": "<path d=\"M9.346 5.353c.21 -.129 .428 -.246 .654 -.353a2 2 0 1 1 4 0a7 7 0 0 1 4 6v3m-1 3h-13a4 4 0 0 0 2 -3v-3a6.996 6.996 0 0 1 1.273 -3.707\"/><path d=\"M9 17v1a3 3 0 0 0 6 0v-1\"/><path d=\"M3 3l18 18\"/>", "sliders": "<path d=\"M12 6a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\"/><path d=\"M4 6l8 0\"/><path d=\"M16 6l4 0\"/><path d=\"M6 12a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\"/><path d=\"M4 12l2 0\"/><path d=\"M10 12l10 0\"/><path d=\"M15 18a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\"/><path d=\"M4 18l11 0\"/><path d=\"M19 18l1 0\"/>", "saver": "<path d=\"M4 6a8 3 0 1 0 16 0a8 3 0 1 0 -16 0\"/><path d=\"M4 6v6a8 3 0 0 0 16 0v-6\"/><path d=\"M4 12v6a8 3 0 0 0 16 0v-6\"/>", "eyeoff": "<path d=\"M10.585 10.587a2 2 0 0 0 2.829 2.828\"/><path d=\"M16.681 16.673a8.717 8.717 0 0 1 -4.681 1.327c-3.6 0 -6.6 -2 -9 -6c1.272 -2.12 2.712 -3.678 4.32 -4.674m2.86 -1.146a9.055 9.055 0 0 1 1.82 -.18c3.6 0 6.6 2 9 6c-.666 1.11 -1.379 2.067 -2.138 2.87\"/><path d=\"M3 3l18 18\"/>", "logout": "<path d=\"M14 8v-2a2 2 0 0 0 -2 -2h-7a2 2 0 0 0 -2 2v12a2 2 0 0 0 2 2h7a2 2 0 0 0 2 -2v-2\"/><path d=\"M9 12h12l-3 -3\"/><path d=\"M18 15l3 -3\"/>", "right": "<path d=\"M9 6l6 6l-6 6\"/>", "left": "<path d=\"M15 6l-6 6l6 6\"/>", "x": "<path d=\"M18 6l-12 12\"/><path d=\"M6 6l12 12\"/>", "search": "<path d=\"M3 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0\"/><path d=\"M21 21l-6 -6\"/>", "check": "<path d=\"M5 12l5 5l10 -10\"/>", "tune": "<path d=\"M16 18a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2m0 -12a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2m-7 12a6 6 0 0 1 6 -6a6 6 0 0 1 -6 -6a6 6 0 0 1 -6 6a6 6 0 0 1 6 6\"/>", "info": "<path d=\"M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0\"/><path d=\"M12 9h.01\"/><path d=\"M11 12h1v4h1\"/>", "key": "<path d=\"M16.555 3.843l3.602 3.602a2.877 2.877 0 0 1 0 4.069l-2.643 2.643a2.877 2.877 0 0 1 -4.069 0l-.301 -.301l-6.558 6.558a2 2 0 0 1 -1.239 .578l-.175 .008h-1.172a1 1 0 0 1 -.993 -.883l-.007 -.117v-1.172a2 2 0 0 1 .467 -1.284l.119 -.13l.414 -.414h2v-2h2v-2l2.144 -2.144l-.301 -.301a2.877 2.877 0 0 1 0 -4.069l2.643 -2.643a2.877 2.877 0 0 1 4.069 0\"/><path d=\"M15 9h.01\"/>", "devices": "<path d=\"M13 9a1 1 0 0 1 1 -1h6a1 1 0 0 1 1 1v10a1 1 0 0 1 -1 1h-6a1 1 0 0 1 -1 -1v-10\"/><path d=\"M18 8v-3a1 1 0 0 0 -1 -1h-13a1 1 0 0 0 -1 1v12a1 1 0 0 0 1 1h9\"/><path d=\"M16 9h2\"/>", "phone": "<path d=\"M6 5a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2v-14\"/><path d=\"M11 4h2\"/><path d=\"M12 17v.01\"/>"};
+    var ov = null, watch = null, stack = ['main'], user = {}, busy = false, mutedTab = 'posts', query = '', searchOpen = false, dirty = false, sessList = null;
 
     function svg(n, s) { return '<svg viewBox="0 0 24 24" width="' + s + '" height="' + s + '" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + (ICONS[n] || '') + '</svg>'; }
     function me() { return (typeof currentUser !== 'undefined' && currentUser) || localStorage.getItem('nexus_user_session') || ''; }
@@ -2673,7 +2673,9 @@ const NexusSettings = (function () {
             '.nxs-ro span:last-child{color:#9299a3;font-size:13px;font-weight:400}',
             '.nxs-save{margin:14px 12px 0;height:48px;border-radius:30px;background:linear-gradient(45deg,#FDE08D,#B8860B);color:#000;font-weight:700;font-size:15px;border:0;width:calc(100% - 24px);font-family:inherit;cursor:pointer}',
             '.nxs-save[disabled]{opacity:.35;cursor:default}',
-            '.nxs-ib.on{color:#fde08d}'
+            '.nxs-ib.on{color:#fde08d}',
+            '.nxs-badge{margin-left:8px;font-size:11px;font-weight:700;color:#000;background:linear-gradient(45deg,#FDE08D,#B8860B);border-radius:8px;padding:2px 8px}',
+            '.nxs-btn.dng{color:#ff4d6d}'
         ].join('\n');
         document.head.appendChild(st);
     }
@@ -2693,7 +2695,7 @@ const NexusSettings = (function () {
         var mc = muted('posts').length + muted('stories').length;
         return header('Settings & privacy', false, true) +
             '<div class="nxs-body"><div class="nxs-s" id="nxsBar" style="' + (searchOpen ? '' : 'display:none') + '">' + svg('search', 18) + '<input id="nxsQ" type="text" placeholder="Search settings" autocomplete="off" value="' + esc(query) + '"></div><div id="nxsList">' +
-            '<div class="nxs-gl">Account</div><div class="nxs-g">' + row({ act: 'personal', icon: 'user', label: 'Personal details' }) + '</div>' +
+            '<div class="nxs-gl">Account</div><div class="nxs-g">' + row({ act: 'personal', icon: 'user', label: 'Personal details' }) + row({ act: 'password', icon: 'key', label: 'Password' }) + row({ act: 'devices', icon: 'devices', label: 'Devices & sessions' }) + '</div>' +
             '<div class="nxs-gl">Privacy</div><div class="nxs-g">' +
                 row({ act: 'privacy', icon: 'lock', label: 'Account privacy', value: isPrivate() ? 'Private' : 'Public' }) +
                 row({ act: 'muted', icon: 'muted', label: 'Muted accounts', value: mc ? String(mc) : '' }) + '</div>' +
@@ -2748,7 +2750,39 @@ const NexusSettings = (function () {
             '<button class="nxs-save" id="nxpSave" data-act="savePersonal" disabled>Save</button>' +
             '<div class="nxs-note">Photo, bio and links are edited from your profile.</div></div>';
     }
-    function screenHtml(id) { return id === 'privacy' ? privacyScreen() : id === 'muted' ? mutedScreen() : id === 'content' ? contentScreen() : id === 'personal' ? personalScreen() : mainScreen(); }
+    function passwordScreen() {
+        function pw(id, label, ph) { return '<div class="nxs-f"><label for="' + id + '">' + label + '</label><input class="nxs-in" id="' + id + '" type="password" placeholder="' + ph + '" maxlength="64" autocomplete="off"></div>'; }
+        return header('Password', true) + '<div class="nxs-body"><div class="nxs-g" style="margin-top:8px">' +
+            pw('nxwCur', 'Current password', 'Your current password') + pw('nxwNew', 'New password', 'At least 8 characters') +
+            '<div class="nxs-f" style="padding-bottom:12px"><label for="nxwCf">Confirm new password</label><input class="nxs-in" id="nxwCf" type="password" placeholder="Type it again" maxlength="64" autocomplete="off"></div></div>' +
+            '<button class="nxs-save" id="nxwSave" data-act="savePassword">Change password</button>' +
+            '<div class="nxs-note">Use at least 8 characters. Do not reuse a password from another app. You will stay signed in on this phone.</div></div>';
+    }
+   function ago(ms) {
+        var s = Math.max(0, (Date.now() - ms) / 1000);
+        if (s < 120) return 'Active now'; if (s < 3600) return 'Active ' + Math.floor(s / 60) + ' min ago';
+        if (s < 86400) return 'Active ' + Math.floor(s / 3600) + ' h ago'; return 'Active ' + Math.floor(s / 86400) + ' days ago';
+    }
+    function thisDevice() { try { return localStorage.getItem('nx_device_id') || ''; } catch (e) { return ''; } }
+    function devicesScreen() {
+        var body;
+        if (sessList === null) body = '<div class="nxs-empty">Loading…</div>';
+        else if (!sessList.length) body = '<div class="nxs-empty">No devices found yet.<br>This phone will appear here after you open the app once more.</div>';
+        else {
+            var me0 = thisDevice(), others = sessList.filter(function (s) { return s.deviceId !== me0; });
+            body = '<div class="nxs-g" style="margin-top:8px">' + sessList.map(function (s) {
+                var cur = s.deviceId === me0;
+                return '<div class="nxs-u"><span class="ic" style="color:#8a8b92;width:24px;height:24px;display:flex;flex:none">' + svg('phone', 22) + '</span>' +
+                    '<div style="flex:1;min-width:0"><b style="display:block;font-weight:500;color:#e6edf3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(s.device || 'Unknown device') + (cur ? '<span class="nxs-badge">This device</span>' : '') + '</b>' +
+                    '<small style="color:#9299a3;font-size:12px;font-weight:400">' + esc(cur ? 'Active now' : ago(s.lastActive || 0)) + '</small></div>' +
+                    (cur ? '' : '<button class="nxs-btn dng" data-act="endSession" data-d="' + esc(s.deviceId) + '">Log out</button>') + '</div>';
+            }).join('') + '</div>' +
+            (others.length ? '<button class="nxs-save" style="background:#121212;color:#ff4d6d" data-act="endOthers">Log out of all other devices</button>' : '') +
+            '<div class="nxs-note">If you see a device you do not recognise, log it out and change your password.</div>';
+        }
+        return header('Devices & sessions', true) + '<div class="nxs-body">' + body + '</div>';
+    }
+    function screenHtml(id) { if (id === 'password') return passwordScreen(); if (id === 'devices') return devicesScreen(); return id === 'privacy' ? privacyScreen() : id === 'muted' ? mutedScreen() : id === 'content' ? contentScreen() : id === 'personal' ? personalScreen() : mainScreen(); }
     function paint() {
         if (!ov) return;
         var id = stack[stack.length - 1];
@@ -2791,8 +2825,8 @@ const NexusSettings = (function () {
                 last = snap.docs[snap.docs.length - 1]; if (snap.size < 400) break;
             }
         } catch (e) { console.warn('post privacy sync failed:', e && e.message); }
-    }
-    async function setPrivate(v) {
+                                  }
+   async function setPrivate(v) {
         if (busy) return; busy = true;
         var prev = isPrivate(); user.isPrivate = v; paint();
         try {
@@ -2822,6 +2856,55 @@ const NexusSettings = (function () {
             busy = false; dirty = false; back();
         } catch (e) { busy = false; if (b) { b.disabled = false; b.textContent = 'Save'; } toast('Could not save. Try again.'); }
     }
+    function authError(e) {
+        var c = (e && e.code) || '';
+        if (c === 'auth/wrong-password' || c === 'auth/invalid-credential' || c === 'auth/invalid-login-credentials') return 'Your current password is not correct';
+        if (c === 'auth/weak-password') return 'Choose a stronger password';
+        if (c === 'auth/too-many-requests') return 'Too many attempts. Try again later';
+        if (c === 'auth/network-request-failed') return 'No connection. Try again';
+        if (c === 'nx/no-email') return 'Your account has no email saved';
+        return 'Could not change the password. Try again';
+    }
+    async function savePassword() {
+        if (busy) return;
+        var g = function (id) { var e = ov && ov.querySelector('#' + id); return e ? e.value : ''; };
+        var cur = g('nxwCur'), nw = g('nxwNew'), cf = g('nxwCf');
+        if (!cur) { toast('Enter your current password'); return; }
+        if (nw.length < 8) { toast('The new password needs at least 8 characters'); return; }
+        if (nw !== cf) { toast('The new passwords do not match'); return; }
+        if (nw === cur) { toast('Choose a password you have not used'); return; }
+        busy = true; var b = ov.querySelector('#nxwSave'); if (b) { b.disabled = true; b.textContent = 'Changing…'; }
+        try {
+            var auth = firebase.auth(), cu = auth.currentUser, email = (cu && cu.email) || user.email;
+            if (!email) throw { code: 'nx/no-email' };
+            var cred = firebase.auth.EmailAuthProvider.credential(email, cur);
+            if (cu && cu.email) { await cu.reauthenticateWithCredential(cred); await cu.updatePassword(nw); }
+            else {   // signed in another way: check the old password and change it through a separate sign-in
+                var app2 = (firebase.apps || []).filter(function (a) { return a.name === 'nxpw'; })[0] || firebase.initializeApp(firebase.app().options, 'nxpw');
+                var r = await app2.auth().signInWithEmailAndPassword(email, cur);
+                await r.user.updatePassword(nw); try { await app2.auth().signOut(); } catch (x) {}
+            }
+            toast('Password changed'); busy = false; back();
+        } catch (e) { busy = false; if (b) { b.disabled = false; b.textContent = 'Change password'; } toast(authError(e)); }
+    }
+    async function loadSessions() {
+        sessList = null;
+        try {
+            var snap = await db.collection('users').doc(me()).collection('sessions').get();
+            sessList = []; snap.forEach(function (d) { var x = d.data() || {}; x.deviceId = x.deviceId || d.id; sessList.push(x); });
+            sessList.sort(function (a, b) { return (b.lastActive || 0) - (a.lastActive || 0); });
+        } catch (e) { sessList = []; }
+        if (stack[stack.length - 1] === 'devices') paint();
+    }
+    async function endSession(id) {
+        try { await db.collection('users').doc(me()).collection('sessions').doc(id).delete(); sessList = (sessList || []).filter(function (s) { return s.deviceId !== id; }); paint(); toast('Device logged out'); }
+        catch (e) { toast('Could not log that device out. Try again.'); }
+    }
+    async function endOthers() {
+        var mine = thisDevice(), ids = (sessList || []).filter(function (s) { return s.deviceId !== mine; }).map(function (s) { return s.deviceId; });
+        try { await Promise.all(ids.map(function (id) { return db.collection('users').doc(me()).collection('sessions').doc(id).delete(); })); sessList = (sessList || []).filter(function (s) { return s.deviceId === mine; }); paint(); toast('Logged out of all other devices'); }
+        catch (e) { toast('Could not complete this. Try again.'); }
+    }
     async function unmute(u) {
         var field = mutedTab === 'posts' ? 'mutedPostUsers' : 'mutedStatusUsers';
         var list = muted(mutedTab).filter(function (x) { return x !== u; });
@@ -2839,6 +2922,11 @@ const NexusSettings = (function () {
             case 'back': back(); break;
             case 'personal': go('personal'); break;
             case 'savePersonal': savePersonal(); break;
+            case 'password': go('password'); break;
+            case 'savePassword': savePassword(); break;
+            case 'devices': go('devices'); loadSessions(); break;
+            case 'endSession': endSession(el.getAttribute('data-d')); break;
+            case 'endOthers': endOthers(); break;
             case 'toggleSearch': {
                 searchOpen = !searchOpen;
                 var bar = ov.querySelector('#nxsBar'), btn = ov.querySelector('[data-act="toggleSearch"]'), qi = ov.querySelector('#nxsQ');
@@ -2869,7 +2957,7 @@ const NexusSettings = (function () {
         }
     }
 
-    // ---------- open / close ----------
+   // ---------- open / close ----------
     function open() {
         css();
         if (watch) { watch.disconnect(); watch = null; }
