@@ -251,7 +251,7 @@
         'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css',
         'https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&display=swap',
         'https://fonts.googleapis.com/css2?family=Syncopate:wght@700&display=swap',
-         'social.css?v=2'
+         'social.css?v=5'
     ],
     'services.html': [
         'https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800&display=swap',
@@ -510,8 +510,9 @@
     const list = Array.isArray(styles) ? styles : [styles];
     const ownHref = list[list.length - 1];
     if (!ownHref) return;
+        const ownPath = new URL(ownHref, window.location.href).pathname;
     document.querySelectorAll('link[rel="stylesheet"]').forEach(function (link) {
-        if (link.href.indexOf(ownHref) !== -1) {
+        if (new URL(link.href, window.location.href).pathname === ownPath) {
             link.parentNode.removeChild(link);
             loadedStyles.delete(ownHref);
         }
