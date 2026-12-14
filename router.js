@@ -259,7 +259,7 @@
     ],
     'chats.html': [
         'https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Orbitron:wght@600;700&display=swap',
-        'chats.css?v=3'
+        'chats.css?v=4'
     ],
     'chat-interior.html': [
         'https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Orbitron:wght@700&family=Montserrat:wght@600&display=swap',
