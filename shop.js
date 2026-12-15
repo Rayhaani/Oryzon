@@ -339,6 +339,7 @@ async function bootShopMarketplace() {
                 }));
             }
             (root || document).querySelectorAll('.mkc').forEach(mkcPaint);
+            if (root && root.querySelectorAll && root.querySelectorAll('.mk-col').length >= 2) mkcStagger(root);
             if (window.mkPvRepaint) window.mkPvRepaint();
             /* same avatar source as the products page: logoUrl, else the seller's profile picture */
             if (window.mkUserPic) need.forEach(id => { const c = mkVendorCache[id]; if (c && !c.logo) window.mkUserPic(id).then(pic => { if (pic) { c.logo = pic; if (window.mkPvRepaint) window.mkPvRepaint(); } }).catch(() => {}); });
@@ -394,7 +395,7 @@ async function bootShopMarketplace() {
                 const RR = opts.ratios || MKC_R, ratio = RR[i % RR.length];
                 if (container.offsetWidth) { hts[0] = cols[0].offsetHeight; hts[1] = cols[1].offsetHeight; }   /* real heights when visible */
                 const ci = hts[1] < hts[0] ? 1 : 0;
-                hts[ci] += ratio * 195 + (String(product.name || '').length > 24 ? 150 : 128);
+                hts[ci] += ratio * 195 + (String(product.name || '').length > 24 ? 84 : 68);
                 const card = document.createElement('div');
                 card.className = 'mkc';
                 card.dataset.vid = mkcVid(product);
@@ -413,7 +414,7 @@ async function bootShopMarketplace() {
                         <div class="mkc-pr">${mkcEsc(product.price)}</div>
                     </div>
                     <div class="mkc-n">${mkcEsc(product.name)}</div>
-                    <div class="mkc-lc"><span class="mkc-lt">${MKC_PIN}${mkcEsc(loc)}</span><span class="mkc-lx"></span></div>
+                  <div class="mkc-lc"><span class="mkc-lt">${MKC_PIN}<span class="mkc-ltx">${mkcEsc(loc)}</span></span><span class="mkc-lx"></span></div>
                     <div class="mkc-tr"></div>
                 `;
                 cols[ci].appendChild(card);
