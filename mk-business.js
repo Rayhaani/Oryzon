@@ -147,12 +147,15 @@
     if (!me()) { toast('Please sign in to view messages'); return; }
     var o = ensureInbox(); o.style.display = 'flex'; document.body.style.overflow = 'hidden'; if (window.NxBack) NxBack.open('mk-inbox', mkHideInbox);
     picked = false; buying = []; selling = [];
-    // providers land on Selling first, like services
-    var isSeller = false; try { var F = await FS(); var vs = await F.m.getDoc(F.m.doc(F.db, 'vendors', me())); isSeller = vs.exists() && !!vs.data().storeName; } catch (e) {}
-    var pg = document.getElementById('inbox-pill-group'), s = document.getElementById('inbox-tab-selling'), b = document.getElementById('inbox-tab-buying');
-    if (isSeller) pg.insertBefore(s, b); else pg.insertBefore(b, s);
-    window.inboxSwitchMainTab(startTab || (isSeller ? 'selling' : 'buying'), true);
-    var other = (startTab || (isSeller ? 'selling' : 'buying')) === 'selling' ? 'buying' : 'selling'; refresh(other);
+       /* open on the right tab at once (cached answer), then confirm with Firestore in the background */
+    var sk = 'mk_seller_' + me(), cached = null; try { cached = localStorage.getItem(sk); } catch (e) {}
+    var isSeller = cached != null ? cached === '1' : !!(bz.v && bz.v.storeName);
+    function landTabs(v) { var pg = document.getElementById('inbox-pill-group'), s = document.getElementById('inbox-tab-selling'), b = document.getElementById('inbox-tab-buying'); if (v) pg.insertBefore(s, b); else pg.insertBefore(b, s); }
+    landTabs(isSeller);
+    var first = startTab || (isSeller ? 'selling' : 'buying');
+    window.inboxSwitchMainTab(first, true);
+    refresh(first === 'selling' ? 'buying' : 'selling');
+    try { var F = await FS(); var vs = await F.m.getDoc(F.m.doc(F.db, 'vendors', me())); var real = vs.exists() && !!vs.data().storeName; try { localStorage.setItem(sk, real ? '1' : '0'); } catch (e) {} if (real !== isSeller) { landTabs(real); if (!picked && !startTab) window.inboxSwitchMainTab(real ? 'selling' : 'buying', true); } } catch (e) {} 
   };
 
   /* ═════════════ MY BUSINESS (same shell + panels as services) ═════════════ */
