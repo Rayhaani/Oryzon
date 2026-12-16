@@ -1513,7 +1513,7 @@ const rawPic = nxMyPic || nxStoredPic || npAvatarSvg(post.username || 'user');
         </div>
         ${post.locked ? lockedBoxHTML : `
        ${post.repostOf ? '<div class="nx-repost-label"><i class="fa-solid fa-retweet"></i> Reposted</div>' : ''}
-       ${(post.content || post.text || post.caption || post.body) ? nxContentHTML(post.content || post.text || post.caption || post.body) : ''}
+       ${(post.content || post.text || post.caption || post.body) ? nxContentHTML(post.content || post.text || post.caption || post.body, post.bg) : ''}
         ${post.translatable ? `<div class="post-translate-link" onclick="postCard_toggleTranslate(event,'${postId}')"><i class="fa-solid fa-language"></i> <span>See translation</span></div>` : ''}
 
             ${post.repostOf ? nxRepostEmbedHTML(post) : ''}
@@ -2831,11 +2831,23 @@ console.log('[PostCard] Shared template loaded ✓');
         catch (e) { return location.origin + '/social.html?post=' + encodeURIComponent(id); }
     };
     // text is escaped FIRST, then plain web links are made clickable (user text can never inject HTML)
-    window.nxContentHTML = function (text) {
+        window.nxContentHTML = function (text, bgKey) {
         var h = nxEsc(text);
         h = h.replace(/(https?:\/\/[^\s<]+)/g, function (u) {
             return '<a href="' + u + '" target="_blank" rel="noopener noreferrer" style="color:#6cb6ff;text-decoration:none;word-break:break-all" onclick="event.stopPropagation()">' + u + '</a>';
         });
+        var BG = {
+            night:  ['linear-gradient(135deg,#050505,#1a1408)', '#fff'],
+            pale:   ['#FDE08D', '#140f02'],
+            gold:   ['linear-gradient(135deg,#FDE08D,#b8860b)', '#140f02'],
+            dusk:   ['linear-gradient(135deg,#050505,#b8860b)', '#fff'],
+            pearl:  ['#ffffff', '#140f02'],
+            umber:  ['linear-gradient(135deg,#3a2c08,#050505)', '#fff'],
+            bronze: ['#b8860b', '#140f02']
+        };
+        if (bgKey && BG[bgKey]) {
+            return '<div class="post-content" style="background:' + BG[bgKey][0] + ';color:' + BG[bgKey][1] + ';border-radius:20px;margin:8px 12px;padding:40px 22px;min-height:220px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:24px;font-weight:300;line-height:1.3;word-break:break-word;box-sizing:border-box">' + h + '</div>';
+        }
         return '<div class="post-content">' + h + '</div>';
     };
 
