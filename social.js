@@ -219,6 +219,8 @@ function _socialNavScrollReset() {
     timestamp: firebase.firestore.FieldValue.serverTimestamp(),
     likes: 0,
     likesCount: 0,
+        bg: window.nxPickedBg || null,
+    location: window.nxPlace || "",
     remixOf: nexusRemixTarget ? nexusRemixTarget.postId : null
 };
               if (mediaUrls.length > 0) newPostData.mediaUrls = mediaUrls; // NEW — only added for multi-media posts
