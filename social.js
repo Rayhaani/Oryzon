@@ -3025,37 +3025,58 @@ const NexusSettings = (function () {
     draft:'<path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h6M9 17h4"/>',
     cam:'<path d="M4 8a2 2 0 0 1 2-2h2l1.5-2h5L16 6h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.5"/>',
     fit:'<path d="M14 5h5v5M10 19H5v-5"/>',
+    chev:'<path d="M9 5l7 7-7 7"/>',
+    back:'<path d="M6 9l6 6 6-6"/>',
+    at:'<circle cx="12" cy="12" r="3.5"/><path d="M15.5 12v1.5a2.5 2.5 0 0 0 5 0V12a8.5 8.5 0 1 0-3.4 6.8"/>',
+    hash:'<path d="M5 9h15M4 15h15M10 3L8 21M16 3l-2 18"/>',
     multi:'<rect x="8" y="8" width="12" height="12" rx="3"/><path d="M4 15V7a3 3 0 0 1 3-3h8"/>'
   };
   const svg = n => `<svg viewBox="0 0 24 24" aria-hidden="true">${I[n]}</svg>`;
-  const soon = () => window.nxToast ? nxToast('Coming soon') : alert('Coming soon');
   const $ = id => document.getElementById(id);
-  const round = (ic, label, act) =>
-    `<button type="button" class="ozc-r" data-oz="${act}"><i>${svg(ic)}</i>${label ? `<span>${label}</span>` : ''}</button>`;
+  const toast = m => window.nxToast ? nxToast(m) : 0;
+  const soon = () => toast('Coming in the next update');
   const sky = '<div class="ozc-sky"><div class="ozc-planet"></div></div>';
 
+  /* All of the old backgrounds (group.js composerBgMap) — every one is free. [key, gradient, text colour] */
   const BGS = [
-    ['night','linear-gradient(135deg,#050505,#1a1408)','#fff'],
-    ['pale','#FDE08D','#140f02'],
-    ['gold','linear-gradient(135deg,#FDE08D,#b8860b)','#140f02'],
-    ['dusk','linear-gradient(135deg,#050505,#b8860b)','#fff'],
-    ['pearl','#ffffff','#140f02'],
-    ['umber','linear-gradient(135deg,#3a2c08,#050505)','#fff'],
-    ['bronze','#b8860b','#140f02']
+    ['default','#f4f4f4','#111111'],
+    ['grad1','linear-gradient(135deg,#7b2ff7,#f107a3)','#fff'],
+    ['grad2','linear-gradient(135deg,#ff416c,#ff4b2b)','#fff'],
+    ['grad3','linear-gradient(135deg,#0f0c29,#302b63,#24243e)','#fff'],
+    ['grad4','linear-gradient(135deg,#4b1248,#f0729b)','#fff'],
+    ['grad5','linear-gradient(135deg,#8e2de2,#4a00e0)','#fff'],
+    ['grad6','linear-gradient(135deg,#f7971e,#ffd200)','#140f02'],
+    ['grad7','linear-gradient(135deg,#00c6ff,#0072ff)','#fff'],
+    ['grad8','linear-gradient(180deg,#1a1006,#7a5210,#ffd76a)','#fff'],
+    ['grad9','linear-gradient(135deg,#11998e,#38ef7d)','#fff'],
+    ['grad10','linear-gradient(135deg,#ee0979,#ff6a00)','#fff'],
+    ['grad11','linear-gradient(135deg,#360033,#0b8793)','#fff'],
+    ['grad12','linear-gradient(135deg,#1e3c72,#2a5298)','#fff'],
+    ['grad13','linear-gradient(135deg,#e53935,#e35d5b)','#fff'],
+    ['prem1','linear-gradient(135deg,#ffd700,#ff8c00,#8b0000)','#fff'],
+    ['prem2','linear-gradient(135deg,#c0c0c0,#8a2be2,#000000)','#fff'],
+    ['prem3','linear-gradient(135deg,#00f5a0,#00d9f5,#7000ff)','#fff']
   ];
-  let bgIdx = 0, bgTimer = null, bgManual = false, layer = 0;
-  window.nxPickedBg = null; window.nxPlace = '';
   const FEEL = [['😊','Happy'],['😍','Loved'],['😎','Cool'],['🥳','Celebrating'],['😌','Relaxed'],['🙏','Blessed'],
                 ['😢','Sad'],['😴','Sleepy'],['🤔','Thinking'],['😇','Grateful'],['🔥','Motivated'],['💪','Strong']];
-  let current = null;           // the file shown in the big box
-  let urls = new Map();         // file -> preview URL
+  const EMOJI = ['😀','😂','🥹','😍','😎','🥳','😭','🙏','👏','🔥','💯','❤️','✨','🎉','👍','🙌','🤝','🌍','☀️','🌙','💪','🤲','😇','🤔'];
+
+  let step = 'media';          // media | text | caption | add | publish
+  let flow = 'photo';          // photo | text
+  let bgIdx = 1, bgTimer = null, bgManual = false, layer = 0;
+  let current = null;          // the file shown in the big box
+  const urls = new Map();
+  window.nxPickedBg = null; window.nxPlace = '';
+
+  const hasMedia = () => nxSelectedMediaFiles.length > 0;
+  const order = () => flow === 'text' ? ['text','add','publish'] : ['media','caption','add','publish'];
 
   /* ---------- mode switch: Post / Story / Reel / Live ---------- */
   function go(mode) {
     closeMenu();
     if (mode === 'post') { window.openPostOverlay(); return; }
-    if (mode === 'reel') { soon(); return; }
-    closePostOverlay();
+    if (mode === 'reel') { toast('Coming soon'); return; }
+    if ($('postOverlay') && $('postOverlay').style.display === 'flex') window.closePostOverlay();
     if (mode === 'story') openStory('your_story');
     if (mode === 'live') startLiveStudio();
   }
@@ -3075,177 +3096,263 @@ const NexusSettings = (function () {
     document.body.appendChild(m);
   }
 
-  /* ---------- New post (design 10) ---------- */
+  /* ---------- the four separate screens ---------- */
+  const topBar = (title, left, right) => `
+    <div class="ozc-top">
+      <button type="button" class="ozc-x" data-oz="${left}">${svg(left === 'close' ? 'x' : 'back')}</button>
+      <h3>${title}</h3>
+      ${right ? `<button type="button" class="ozc-next-top" data-oz="next">${right}</button>` : '<i class="ozc-x ozc-ghost"></i>'}
+    </div>
+    <div class="ozc-prog"></div>`;
+  const modes = `<nav class="ozc-modes">
+      <button type="button" class="on">POST</button>
+      <button type="button" data-oz="mode:story">STORY</button>
+      <button type="button" data-oz="mode:reel">REEL</button>
+      <button type="button" data-oz="mode:live">LIVE</button></nav>`;
+  const bigBtn = (label, act) => `<button type="button" class="ozc-big-btn" data-oz="${act}">${label}</button>`;
+  const circBtn = (ic, act) => `<button type="button" class="ozc-circ" data-oz="${act}">${svg(ic)}</button>`;
+
   function build() {
     const ov = $('postOverlay');
     if (!ov || ov.classList.contains('ozc')) return;
     ov.classList.add('ozc');
-    const tools = [['crop','Crop'],['text','Text'],['filter','Filter'],['sticker','Overlay'],['edit','Edit'],['music','Audio']];
-    const add = [['music','Music','later'],['tag','Tag people','later'],['pin','Location','place'],['feel','Feeling','feel'],['poll','Poll','later']];
-    const opt = [['ai','AI label',1],['remix','Allow remix',1],['nocom','Comments off',1],['eye','Hide likes',1],
-                 ['alt','Alt text'],['clock','Schedule']];
-    ov.innerHTML = `
-    <div class="ozc-scroll">
-      <div class="ozc-top">
-        <button type="button" class="ozc-x" data-oz="close">${svg('x')}</button>
-        <h3>New post</h3>
-        <button type="button" class="ozc-share-top" data-oz="share">Share</button>
-      </div>
-      <div class="ozc-steps">
-        ${round('photo','Media','step:ozcMedia')}<em></em>${round('text','Caption','step:ozcWords')}<em></em>
-        ${round('post','Add','step:ozcAdd')}<em></em>${round('globe','Publish','step:ozcPub')}
-      </div>
-
-      <section id="ozcMedia">
-        <div class="ozc-big" id="ozcBig"><div class="ozc-bgl" id="ozcBgA"></div><div class="ozc-bgl" id="ozcBgB"></div><div class="ozc-bgin" id="ozcBgIn"></div><div class="ozc-media" id="ozcMediaBox"></div><div class="ozc-sw" id="ozcSw"></div></div>
-        <div class="ozc-grid6">${tools.map(t => round(t[0], t[1], 'soon')).join('')}</div>
-        <div class="ozc-bar">
-          <b>Recents</b><u></u>
-          <button type="button" class="ozc-pill" data-oz="pick">${svg('multi')}Select</button>
-          <button type="button" class="ozc-circ" data-oz="camera">${svg('cam')}</button>
-        </div>
+    const add = [['music','Music','Add a sound to your post','later'],['tag','Tag people','Mention who is in it','later'],
+                 ['pin','Location','Where was this?','place'],['feel','Feeling','How are you feeling?','feel'],['poll','Poll','Ask your followers','later']];
+    ov.innerHTML = sky + `
+    <section class="ozs" data-s="media">
+      ${topBar('New post','close','Next')}
+      <div class="ozc-body">
+        <div class="ozc-big" id="ozcBig"></div>
+        <div class="ozc-bar"><b>Recents</b><u></u>
+          <button type="button" class="ozc-pill" data-oz="pick">${svg('multi')}Select</button></div>
         <div class="ozc-gallery" id="mediaPreview"></div>
-        <input type="file" id="fileUpload" hidden accept="image/*,video/*" multiple onchange="previewMedia(this)">
-        <input type="file" id="ozcCamera" hidden accept="image/*,video/*" capture="environment" onchange="previewMedia(this)">
-      </section>
+      </div>
+      ${modes}
+    </section>
 
-      <section id="ozcWords">
-        <h4 id="ozcCapTitle">Add a caption</h4>
-        <div id="ozcCapSlot"></div>
+    <section class="ozs" data-s="text">
+      ${topBar('Text post','close','Next')}
+      <div class="ozc-body">
+        <div class="ozc-tbox" id="ozcTBox"><div class="ozc-bgl" id="ozcBgA"></div><div class="ozc-bgl" id="ozcBgB"></div><div class="ozc-tin" id="ozcTSlot"></div></div>
+        <div class="ozc-sw" id="ozcSw"></div>
         <div class="ozc-bar">
           <button type="button" class="ozc-pill" data-oz="type:@">@ Mention</button>
           <button type="button" class="ozc-pill" data-oz="type:#"># Hashtag</button>
-          <u></u><small id="ozcCount">0 / 2200</small>
-        </div>
-      </section>
+          <u></u><small class="ozc-cnt">0 / 2200</small></div>
+      </div>
+    </section>
 
-      <section id="ozcAdd">
-        <h4>Add</h4>
-        <div class="ozc-grid5">${add.map(t => round(t[0], t[1], t[2] || 'soon')).join('')}</div>
-      </section>
+    <section class="ozs" data-s="caption">
+      ${topBar('Caption','back','Next')}
+      <div class="ozc-body">
+        <div class="ozc-thumbs" id="ozcThumbs"></div>
+        <div id="ozcCapSlot" class="ozc-capslot"></div>
+        <div class="ozc-bar ozc-cap-tools">
+          ${circBtn('at','type:@')}${circBtn('hash','type:#')}${circBtn('feel','emoji')}
+          <u></u><small class="ozc-cnt">0 / 2200</small></div>
+      </div>
+      <div class="ozc-foot">${bigBtn('Next','next')}</div>
+    </section>
 
-      <section id="ozcPub">
+    <section class="ozs" data-s="add">
+      ${topBar('Add to your post','back','Next')}
+      <div class="ozc-body">
+        <div class="ozc-sum" id="ozcSum"></div>
+        <div class="ozc-list">${add.map(t => `<button type="button" data-oz="${t[3]}">
+          <i>${svg(t[0])}</i><span><b>${t[1]}</b><small>${t[2]}</small></span><q>${svg('chev')}</q></button>`).join('')}</div>
+      </div>
+      <div class="ozc-foot">${bigBtn('Next','next')}</div>
+    </section>
+
+    <section class="ozs" data-s="publish">
+      ${topBar('Ready to share?','back','')}
+      <div class="ozc-body ozc-pubbody">
+        <div class="ozc-hero" id="ozcHero"></div>
+        <div class="ozc-stack" id="ozcStack"></div>
+        <div class="ozc-hcap" id="ozcHCap"></div>
+        <div class="ozc-meta" id="ozcMeta"></div>
         <h4>Publish to</h4>
-        <div class="ozc-seg">
-          <label><input type="radio" name="postType" value="normal" checked><span>Timeline</span></label>
-          <label><input type="radio" name="postType" value="business"><span>Showcase</span></label>
+        <div class="ozc-tiles">
+          <label><input type="radio" name="postType" value="normal" checked><span><i>${svg('tag')}</i><b>Timeline</b><small>Your profile and followers’ feeds</small></span></label>
+          <label><input type="radio" name="postType" value="business"><span><i>${svg('event')}</i><b>Showcase</b><small>Your shop, for your business</small></span></label>
         </div>
-        <div class="ozc-opts">${opt.map(o => `<button type="button" data-oz="soon">${svg(o[0])}<span>${o[1]}</span>${o[2] ? '<s></s>' : '<q>›</q>'}</button>`).join('')}</div>
-        <button type="button" class="ozc-draft" data-oz="soon">${svg('draft')}<span>Save as draft</span><q>›</q></button>
-      </section>
+        <div class="ozc-rows">
+          <button type="button" data-oz="later">${svg('globe')}<span>Audience</span><em>Everyone</em>${svg('chev')}</button>
+          <button type="button" data-oz="later">${svg('clock')}<span>Schedule</span><em>Now</em>${svg('chev')}</button>
+        </div>
+      </div>
+      <div class="ozc-foot"><button type="button" class="publish-btn" onclick="publishPost()">Share now</button></div>
+    </section>
 
-      <button type="button" class="publish-btn" onclick="publishPost()">Share</button>
-    </div>
-    <nav class="ozc-modes">
-      <button type="button" class="on">POST</button>
-      <button type="button" data-oz="mode:story">STORY</button>
-      <button type="button" data-oz="mode:reel">REEL</button>
-      <button type="button" data-oz="mode:live">LIVE</button>
-    </nav>`;
-    ov.insertAdjacentHTML('afterbegin', sky);
+    <input type="file" id="fileUpload" hidden accept="image/*,video/*" multiple onchange="previewMedia(this)">
+    <input type="file" id="ozcCamera" hidden accept="image/*,video/*" capture="environment" onchange="previewMedia(this)">`;
+
     const ta = document.createElement('textarea');
-    ta.id = 'postText'; ta.maxLength = 2200; ta.placeholder = "What's on your mind?";
-    $('ozcBgIn').appendChild(ta);
-    $('ozcSw').innerHTML = BGS.map((b, k) => `<button type="button" class="ozc-swb" data-oz="bg:${k}" style="background:${b[1]}" aria-label="${b[0]}"></button>`).join('');
-    window.nxRenderMediaPreview();
+    ta.id = 'postText'; ta.maxLength = 2200;
+    $('ozcTSlot').appendChild(ta);
+    $('ozcSw').innerHTML = BGS.map((b, k) => `<button type="button" class="ozc-swb${k === 0 ? ' def' : ''}" data-oz="bg:${k}" style="background:${b[1]}" aria-label="${b[0]}"></button>`).join('');
   }
 
-  /* ---------- gallery ---------- */
-  function urlOf(f) { if (!urls.has(f)) urls.set(f, URL.createObjectURL(f)); return urls.get(f); }
-  const mediaTag = f => f.type.startsWith('video')
-    ? `<video src="${urlOf(f)}" muted playsinline preload="metadata"></video>`
-    : `<img src="${urlOf(f)}" alt="">`;
+  /* ---------- steps ---------- */
+  function show(s) {
+    step = s;
+    const ov = $('postOverlay');
+    ov.querySelectorAll('.ozs').forEach(x => x.classList.toggle('on', x.dataset.s === s));
+    const o = order(), n = o.length, at = o.indexOf(s) + 1;
+    ov.querySelectorAll(`.ozs[data-s="${s}"] .ozc-prog`).forEach(p =>
+      p.innerHTML = Array.from({ length: n }, (_, k) => `<i class="${k < at ? 'f' : ''}"></i>`).join(''));
+    const ta = $('postText');
+    if (s === 'text') { $('ozcTSlot').appendChild(ta); ta.className = 'ozc-ta-t'; ta.style.height = ''; ta.placeholder = "What's on your mind?"; paintBg(bgIdx); startFade(); setTimeout(() => ta.focus(), 120); }
+    else { stopFade(); }
+    if (s === 'caption') { $('ozcCapSlot').appendChild(ta); ta.className = 'ozc-ta-c'; ta.style.height = ''; ta.placeholder = 'Write a caption…'; setTimeout(() => ta.focus(), 120); }
+    if (s === 'add') paintSummary();
+    if (s === 'publish') paintPublish();
+    if (s === 'media') window.nxRenderMediaPreview();
+    if (s === 'caption') paintThumbs();
+    updCount();
+    const body = ov.querySelector(`.ozs[data-s="${s}"] .ozc-body`); if (body) body.scrollTop = 0;
+  }
+  function next() {
+    const o = order(), i = o.indexOf(step);
+    if (step === 'media' && !hasMedia()) return toast('Select a photo or video first');
+    if (step === 'text' && !$('postText').value.trim()) return toast('Write something first');
+    if (step === 'publish') return;
+    show(o[i + 1]);
+  }
+  function back() {
+    const o = order(), i = o.indexOf(step);
+    if (i <= 0) return window.closePostOverlay();
+    show(o[i - 1]);
+  }
 
+  /* ---------- backgrounds (text post) ---------- */
   function paintBg(k) {
-    const b = BGS[k], on = layer ? $('ozcBgB') : $('ozcBgA'), off = layer ? $('ozcBgA') : $('ozcBgB');
+    const b = BGS[k], A = $('ozcBgA'), B = $('ozcBgB'); if (!A) return;
+    const on = layer ? B : A, off = layer ? A : B;
     on.style.background = b[1]; on.style.opacity = 1; off.style.opacity = 0; layer ^= 1;
-    const box = $('ozcBig'); box.style.setProperty('--oz-ink', b[2]);
+    $('ozcTBox').style.setProperty('--oz-ink', b[2]);
+    document.querySelectorAll('.ozc-swb').forEach((x, i) => x.classList.toggle('sel', i === k));
   }
   function stopFade() { clearInterval(bgTimer); bgTimer = null; }
   function startFade() {
     stopFade();
-    if (bgManual || nxSelectedMediaFiles.length || ($('postText') && $('postText').value)) return;
-    bgTimer = setInterval(() => { bgIdx = (bgIdx + 1) % BGS.length; paintBg(bgIdx); }, 2600);
+    if (bgManual || step !== 'text' || ($('postText') && $('postText').value)) return;
+    bgTimer = setInterval(() => { bgIdx = bgIdx % (BGS.length - 1) + 1; paintBg(bgIdx); }, 2600);
   }
-  function setMode() {
-    const has = nxSelectedMediaFiles.length > 0, big = $('ozcBig'), ta = $('postText');
-    big.classList.toggle('typing', !has);
-    $('ozcCapTitle').style.display = has ? '' : 'none';
-    (has ? $('ozcCapSlot') : $('ozcBgIn')).appendChild(ta);
-    ta.classList.toggle('ozc-cap', has);
-    ta.placeholder = has ? 'Write a caption…' : "What's on your mind?";
-    if (!has) { paintBg(bgIdx); startFade(); } else stopFade();
-  }
+
+  /* ---------- gallery (media step) ---------- */
+  function urlOf(f) { if (!urls.has(f)) urls.set(f, URL.createObjectURL(f)); return urls.get(f); }
+  const mediaTag = f => f.type.startsWith('video')
+    ? `<video src="${urlOf(f)}" muted playsinline preload="metadata"></video>`
+    : `<img src="${urlOf(f)}" alt="">`;
 
   window.nxRenderMediaPreview = function () {
     const grid = $('mediaPreview'), big = $('ozcBig');
     if (!grid || !big) return;
     const files = nxSelectedMediaFiles;
     urls.forEach((u, f) => { if (!files.includes(f)) { URL.revokeObjectURL(u); urls.delete(f); } });
-    if (!files.includes(current)) {
-      current = files.slice().sort((a, b) => b.lastModified - a.lastModified)[0] || null;
-    }
+    if (!files.includes(current)) current = files.slice().sort((a, b) => b.lastModified - a.lastModified)[0] || null;
     const at = files.indexOf(current);
-    $('ozcMediaBox').innerHTML = current
-      ? mediaTag(current) +
-        `<span class="ozc-count">${at + 1} / ${files.length}</span>
-         <button type="button" class="ozc-circ ozc-fit" data-oz="fit">${svg('fit')}</button>
-         <button type="button" class="ozc-circ ozc-del" data-oz="remove:${at}">${svg('x')}</button>` : '';
+    big.innerHTML = current
+      ? mediaTag(current) + `<span class="ozc-count">${at + 1} / ${files.length}</span>
+          ${circBtn('fit','fit').replace('class="ozc-circ"','class="ozc-circ ozc-fit"')}
+          ${circBtn('x','remove:' + at).replace('class="ozc-circ"','class="ozc-circ ozc-del"')}`
+      : `<div class="ozc-empty">${svg('photo')}<span>Choose photos or videos</span></div>`;
     const v = big.querySelector('video'); if (v) v.controls = true;
     grid.innerHTML =
-      `<button type="button" class="ozc-cam" data-oz="camera">${svg('cam')}<span>Camera</span></button>` +
+      `<button type="button" class="ozc-tile ozc-aa" data-oz="textpost"><b>Aa</b><span>Text</span></button>` +
+      `<button type="button" class="ozc-tile" data-oz="camera">${svg('cam')}<span>Camera</span></button>` +
       files.map((f, i) => `<button type="button" class="ozc-th${f === current ? ' on' : ''}" data-oz="show:${i}">${mediaTag(f)}<b>${i + 1}</b></button>`).join('') +
-      `<button type="button" class="ozc-cam" data-oz="pick">${svg('post')}<span>Add more</span></button>`;
-    setMode();
+      `<button type="button" class="ozc-tile" data-oz="pick">${svg('post')}<span>${files.length ? 'Add more' : 'Select'}</span></button>`;
   };
 
   const basePreview = window.previewMedia;
   window.previewMedia = function (input) {
     const before = nxSelectedMediaFiles.length;
-    const picked = Array.from(input.files || []);
     basePreview(input);
-    const added = nxSelectedMediaFiles.slice(before);
-    if (added.length || picked.length) {
-      const newest = added.sort((a, b) => b.lastModified - a.lastModified)[0];
-      if (newest) current = newest;
-      window.nxRenderMediaPreview();
-    }
+    const added = nxSelectedMediaFiles.slice(before).sort((a, b) => b.lastModified - a.lastModified);
+    if (added[0]) current = added[0];
+    flow = 'photo';
+    window.nxRenderMediaPreview();
+    if (step === 'caption') paintThumbs();
   };
 
+  /* ---------- caption / add / publish painting ---------- */
+  function paintThumbs() {
+    $('ozcThumbs').innerHTML = nxSelectedMediaFiles.map(f => `<span class="ozc-t">${mediaTag(f)}</span>`).join('') +
+      `<button type="button" class="ozc-t ozc-plus" data-oz="pick">+</button>`;
+  }
+  const esc = s => window.nxEsc ? nxEsc(s) : String(s).replace(/[&<>"]/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' }[c]));
+  function paintSummary() {
+    const t = $('postText').value.trim();
+    const thumb = flow === 'text'
+      ? `<span class="ozc-t" style="background:${BGS[bgIdx][1]};color:${BGS[bgIdx][2]};display:grid;place-items:center;font-weight:800">Aa</span>`
+      : `<span class="ozc-t">${mediaTag(nxSelectedMediaFiles[0])}</span>`;
+    $('ozcSum').innerHTML = thumb + `<span class="ozc-sumtxt">${t ? esc(t) : 'No caption yet'}</span>`;
+  }
+  function paintPublish() {
+    const files = nxSelectedMediaFiles, t = $('postText').value.trim();
+    const hero = $('ozcHero');
+    if (flow === 'text') {
+      hero.innerHTML = `<span class="ozc-aaH" style="background:${BGS[bgIdx][1]};color:${BGS[bgIdx][2]}">Aa</span>`;
+      $('ozcStack').innerHTML = '';
+    } else {
+      hero.innerHTML = mediaTag(files[0]);
+      const show = Math.min(files.length, 5), extra = files.length - show;
+      let h = '';
+      if (files.length > 1) for (let k = 0; k < show; k++) {
+        h += (k === show - 1 && extra > 0) ? `<span class="ozc-sc more">+${extra + 1}</span>` : `<span class="ozc-sc">${mediaTag(files[k])}</span>`;
+      }
+      $('ozcStack').innerHTML = h + (files.length > 1 ? `<small>${files.length} photos</small>` : '');
+    }
+    $('ozcHCap').innerHTML = t ? `<span>${esc(t)}</span>${svg('edit')}` : '';
+    $('ozcHCap').dataset.oz = 'editcap';
+    $('ozcMeta').innerHTML = (window.nxPlace ? `<span>${svg('pin')}${esc(window.nxPlace)}</span>` : '');
+  }
+  function updCount() {
+    const n = ($('postText') ? $('postText').value.length : 0) + ' / 2200';
+    document.querySelectorAll('.ozc-cnt').forEach(x => x.textContent = n);
+  }
+
+  /* ---------- overlay open / close / publish wrappers ---------- */
   const baseOpen = window.openPostOverlay;
   window.openPostOverlay = function () {
     build();
     baseOpen();
-    bgIdx = 0; bgManual = false; window.nxPickedBg = null; window.nxPlace = '';
-    window.nxRenderMediaPreview();
+    flow = 'photo'; bgIdx = 1; bgManual = false; current = null;
+    window.nxPickedBg = null; window.nxPlace = '';
+    $('postText').value = '';
+    document.body.classList.add('oz-open');
     document.body.style.overflow = 'hidden';
+    show('media');
   };
   const baseClose = window.closePostOverlay;
   window.closePostOverlay = function () {
     if ($('postOverlay')) baseClose();
-    current = null; stopFade();
+    current = null; stopFade(); closeSheet();
     window.nxPickedBg = null; window.nxPlace = '';
     if ($('postText')) $('postText').value = '';
-    window.nxRenderMediaPreview();
+    if ($('mediaPreview')) window.nxRenderMediaPreview();
+    document.body.classList.remove('oz-open');
     document.body.style.overflow = '';
   };
   const basePublish = window.publishPost;
   window.publishPost = async function () {
     const btn = document.querySelector('#postOverlay .publish-btn');
     if (btn && btn.disabled) return;
-    window.nxPickedBg = (!nxSelectedMediaFiles.length && bgIdx > 0) ? BGS[bgIdx][0] : null;
+    window.nxPickedBg = (flow === 'text' && !hasMedia() && bgIdx > 0) ? BGS[bgIdx][0] : null;
     await basePublish();
-    if (btn) btn.textContent = 'Share';
+    if (btn) btn.textContent = 'Share now';
   };
 
-  function typeIn(str) {
+ function typeIn(str) {
     const t = $('postText');
     t.setRangeText(str, t.selectionStart, t.selectionEnd, 'end');
     t.dispatchEvent(new Event('input', { bubbles: true }));
     t.focus();
   }
 
-  /* ---------- small sheets: Feeling + Location ---------- */
+  /* ---------- sheets: Feeling, Location, Emoji ---------- */
   function closeSheet() { const s = $('ozcSheet'); if (s) s.remove(); }
   function sheet(title, body) {
     closeSheet();
@@ -3262,11 +3369,14 @@ const NexusSettings = (function () {
     const t = $('postText'), tag = ` — feeling ${FEEL[i][0]} ${FEEL[i][1]}`;
     t.value = t.value.replace(/ — feeling .*$/, '') + tag;
     t.dispatchEvent(new Event('input', { bubbles: true }));
-    closeSheet();
+    closeSheet(); paintSummary();
+  }
+  function openEmoji() {
+    sheet('Emoji', `<div class="ozc-emo">${EMOJI.map(e => `<button type="button" data-oz="sheet-emoji:${e}">${e}</button>`).join('')}</div>`);
   }
   function openPlace() {
     sheet('Add location', `<input id="ozcPlace" class="ozc-in" type="text" maxlength="80" placeholder="Search or type a place" value="${(window.nxPlace || '').replace(/"/g, '&quot;')}">
-      <button type="button" class="publish-btn" data-oz="sheet-place">Save location</button>
+      <button type="button" class="ozc-save" data-oz="sheet-place">Save location</button>
       ${window.nxPlace ? '<button type="button" class="ozc-link" data-oz="sheet-place-clear">Remove location</button>' : ''}`);
     setTimeout(() => $('ozcPlace') && $('ozcPlace').focus(), 50);
   }
@@ -3274,41 +3384,44 @@ const NexusSettings = (function () {
 
   /* ---------- events ---------- */
   document.addEventListener('input', e => {
-    if (e.target.id === 'postText') {
-      if ($('ozcCount')) $('ozcCount').textContent = e.target.value.length + ' / 2200';
-      if (e.target.value) stopFade(); else startFade();
-    }
+    if (e.target.id !== 'postText') return;
+    updCount();
+    if (e.target.classList.contains('ozc-ta-t')) { e.target.style.height = '60px'; e.target.style.height = Math.min(e.target.scrollHeight, e.target.parentNode.clientHeight - 40) + 'px'; }
+    if (e.target.value) stopFade(); else startFade();
   });
 
   document.addEventListener('click', e => {
-    // the header + button opens the menu first
     const plus = e.target.closest('[onclick*="openPostOverlay"]');
     if (plus) { e.preventDefault(); e.stopPropagation(); openMenu(); return; }
-
     const el = e.target.closest('[data-oz]');
     if (!el) return;
-    const [act, arg] = el.dataset.oz.split(':');
+    const k = el.dataset.oz, c = k.indexOf(':'), act = c < 0 ? k : k.slice(0, c), arg = c < 0 ? '' : k.slice(c + 1);
     if (act === 'mode') go(arg);
     else if (act === 'menu-close') closeMenu();
-    else if (act === 'close') closePostOverlay();
-    else if (act === 'share') publishPost();
+    else if (act === 'close') window.closePostOverlay();
+    else if (act === 'back') back();
+    else if (act === 'next') next();
     else if (act === 'pick') $('fileUpload').click();
     else if (act === 'camera') $('ozcCamera').click();
+    else if (act === 'textpost') {
+      if (hasMedia()) return toast('Remove your photos to write a text post');
+      flow = 'text'; show('text');
+    }
     else if (act === 'show') { current = nxSelectedMediaFiles[+arg]; window.nxRenderMediaPreview(); }
     else if (act === 'remove') nxRemoveMediaAt(+arg);
     else if (act === 'fit') $('ozcBig').classList.toggle('contain');
     else if (act === 'type') typeIn(arg);
-    else if (act === 'bg') { bgManual = true; stopFade(); bgIdx = +arg; paintBg(bgIdx); }
+    else if (act === 'bg') { bgManual = true; stopFade(); bgIdx = +arg; $('ozcTBox').classList.add('quick'); paintBg(bgIdx); }
+    else if (act === 'editcap') show(flow === 'text' ? 'text' : 'caption');
     else if (act === 'feel') openFeel();
+    else if (act === 'emoji') openEmoji();
     else if (act === 'place') openPlace();
-    else if (act === 'later') { window.nxToast ? nxToast('Coming in the next update') : 0; }
+    else if (act === 'later') soon();
     else if (act === 'sheet-close') closeSheet();
     else if (act === 'sheet-feel') pickFeel(+arg);
-    else if (act === 'sheet-place') savePlace();
+    else if (act === 'sheet-emoji') { closeSheet(); typeIn(arg); }
+    else if (act === 'sheet-place') { savePlace(); if (step === 'publish') paintPublish(); }
     else if (act === 'sheet-place-clear') { window.nxPlace = ''; closeSheet(); }
-    else if (act === 'step') $(arg).scrollIntoView({ behavior: 'smooth', block: 'start' });
-    else soon();
   }, true);
 })();
-/* ===== ORYZON CREATE FLOW — END ===== */
-     
+/* ===== ORYZON CREATE FLOW — END ===== */ 
