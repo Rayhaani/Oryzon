@@ -216,7 +216,6 @@
         if (eff !== 'fairly-used') { var cur = (vs.exists() && vs.data().markets) || []; if (cur.indexOf(eff) < 0) patch.markets = cur.concat([eff]); }
         await m.setDoc(vr, patch, { merge: true });
       } catch (e) {}
-      try { await m.addDoc(m.collection(F.db, 'posts'), { username: u, content: name, mediaUrl: imgs[0], mediaType: 'image', category: 'business', productId: ref.id, likesCount: 0, commentsCount: 0, timestamp: m.serverTimestamp() }); } catch (e) {}
       sellState.photos = []; o.querySelector('.mk-ov-body').dataset.built = '';
       toast('Your product is live'); closeOv('mk-sell'); setTimeout(function () { mkBoostSheet(ref.id, name); }, 600); try { window.dispatchEvent(new Event('mk-listed')); } catch (e) {}
       if (window.mkSwitchVertical) window.mkSwitchVertical(eff);
