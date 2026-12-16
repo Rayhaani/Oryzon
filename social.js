@@ -2986,3 +2986,327 @@ const NexusSettings = (function () {
     }
     return { open: open, close: close };
 })();
+
+
+/* ===== ORYZON CREATE FLOW (menu + New post) — START ===== */
+;(function () {
+  if (window.__ozCreate) return;
+  window.__ozCreate = true;
+
+  const I = {
+    post:'<rect x="3.5" y="3.5" width="17" height="17" rx="5.5"/><path d="M12 8v8M8 12h8"/>',
+    story:'<circle cx="12" cy="12" r="9" stroke-dasharray="11 3.14"/><circle cx="12" cy="12" r="4.2"/>',
+    reel:'<rect x="3.5" y="3.5" width="17" height="17" rx="5.5"/><path d="M3.8 8.7h16.4M8.2 3.9l2.6 4.6M14 3.9l2.6 4.6M10.2 12v5l4.6-2.5z"/>',
+    live:'<circle cx="12" cy="12" r="2.8"/><path d="M7.8 16.2a6 6 0 0 1 0-8.4M16.2 7.8a6 6 0 0 1 0 8.4M4.9 19.1a10 10 0 0 1 0-14.2M19.1 4.9a10 10 0 0 1 0 14.2"/>',
+    x:'<path d="M6 6l12 12M18 6L6 18"/>',
+    photo:'<rect x="3" y="4" width="18" height="16" rx="4"/><circle cx="9" cy="10" r="1.6"/><path d="M5 18l5-5 3 3 3-3 4 4"/>',
+    music:'<path d="M9 17V5l11-2v12"/><circle cx="6" cy="17" r="3"/><circle cx="17" cy="15" r="3"/>',
+    tag:'<circle cx="10" cy="8" r="3.5"/><path d="M3.5 20a6.5 6.5 0 0 1 13 0M19 8v6M16 11h6"/>',
+    pin:'<path d="M12 21s7-5.6 7-11.5a7 7 0 1 0-14 0C5 15.4 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
+    feel:'<circle cx="12" cy="12" r="9"/><path d="M8 14.5q4 3.5 8 0M9 9.5h.01M15 9.5h.01"/>',
+    event:'<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4M12 13v4M10 15h4"/>',
+    poll:'<path d="M4 6h11M4 12h16M4 18h7"/>',
+    prompt:'<path d="M21 12a9 9 0 0 1-13 8l-5 1 1.5-4.5A9 9 0 1 1 21 12z"/>',
+    bg:'<circle cx="12" cy="12" r="9"/><path d="M12 3v18M12 8l6.5-2M12 13l9-3M12 18l7.5-2.5"/>',
+    crop:'<path d="M7 2v15h15M2 7h15v15"/>',
+    text:'<path d="M4 19L9 5l5 14M6 14h6M15 19v-4a3 3 0 0 1 6 0v4M15 17h6"/>',
+    filter:'<circle cx="12" cy="8.5" r="5"/><circle cx="8.5" cy="15" r="5"/><circle cx="15.5" cy="15" r="5"/>',
+    sticker:'<path d="M20 13l-7 7a8 8 0 1 1 7-7zM20 13c-4 0-7 3-7 7"/>',
+    edit:'<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>',
+    globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18 14 14 0 0 1 0-18"/>',
+    ai:'<path d="M11 4H7a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-4M18 2l1.2 3.8L23 7l-3.8 1.2L18 12l-1.2-3.8L13 7l3.8-1.2z"/>',
+    remix:'<path d="M4 10V8a3 3 0 0 1 3-3h12l-3-3M20 14v2a3 3 0 0 1-3 3H5l3 3"/>',
+    nocom:'<path d="M21 12a9 9 0 0 1-13 8l-5 1 1.5-4.5A9 9 0 1 1 21 12zM8 12h8"/>',
+    eye:'<path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12zM4 4l16 16"/>',
+    alt:'<rect x="3" y="5" width="18" height="14" rx="4"/><path d="M7 15l2-6 2 6M7.6 13h2.8M14 9v6h3"/>',
+    clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',
+    draft:'<path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h6M9 17h4"/>',
+    cam:'<path d="M4 8a2 2 0 0 1 2-2h2l1.5-2h5L16 6h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.5"/>',
+    fit:'<path d="M14 5h5v5M10 19H5v-5"/>',
+    multi:'<rect x="8" y="8" width="12" height="12" rx="3"/><path d="M4 15V7a3 3 0 0 1 3-3h8"/>'
+  };
+  const svg = n => `<svg viewBox="0 0 24 24" aria-hidden="true">${I[n]}</svg>`;
+  const soon = () => window.nxToast ? nxToast('Coming soon') : alert('Coming soon');
+  const $ = id => document.getElementById(id);
+  const round = (ic, label, act) =>
+    `<button type="button" class="ozc-r" data-oz="${act}"><i>${svg(ic)}</i>${label ? `<span>${label}</span>` : ''}</button>`;
+  const sky = '<div class="ozc-sky"><div class="ozc-planet"></div></div>';
+
+  const BGS = [
+    ['night','linear-gradient(135deg,#050505,#1a1408)','#fff'],
+    ['pale','#FDE08D','#140f02'],
+    ['gold','linear-gradient(135deg,#FDE08D,#b8860b)','#140f02'],
+    ['dusk','linear-gradient(135deg,#050505,#b8860b)','#fff'],
+    ['pearl','#ffffff','#140f02'],
+    ['umber','linear-gradient(135deg,#3a2c08,#050505)','#fff'],
+    ['bronze','#b8860b','#140f02']
+  ];
+  let bgIdx = 0, bgTimer = null, bgManual = false, layer = 0;
+  window.nxPickedBg = null; window.nxPlace = '';
+  const FEEL = [['😊','Happy'],['😍','Loved'],['😎','Cool'],['🥳','Celebrating'],['😌','Relaxed'],['🙏','Blessed'],
+                ['😢','Sad'],['😴','Sleepy'],['🤔','Thinking'],['😇','Grateful'],['🔥','Motivated'],['💪','Strong']];
+  let current = null;           // the file shown in the big box
+  let urls = new Map();         // file -> preview URL
+
+  /* ---------- mode switch: Post / Story / Reel / Live ---------- */
+  function go(mode) {
+    closeMenu();
+    if (mode === 'post') { window.openPostOverlay(); return; }
+    if (mode === 'reel') { soon(); return; }
+    closePostOverlay();
+    if (mode === 'story') openStory('your_story');
+    if (mode === 'live') startLiveStudio();
+  }
+
+  /* ---------- + menu (design 3) ---------- */
+  function closeMenu() { const m = $('ozcMenu'); if (m) m.remove(); }
+  function openMenu() {
+    closeMenu();
+    const items = [['post','Post','Photos and video'],['story','Story','24-hour moments'],
+                   ['reel','Reel','Short video'],['live','Live','Go on air']];
+    const m = document.createElement('div');
+    m.id = 'ozcMenu';
+    m.innerHTML = sky + '<h2>Create</h2>' + items.map((t, i) =>
+      `<button type="button" class="ozc-mi ozc-mi${i}" data-oz="mode:${t[0]}">
+         <span><b>${t[1]}</b><small>${t[2]}</small></span><i>${svg(t[0])}</i></button>`).join('') +
+      `<button type="button" class="ozc-x ozc-menu-x" data-oz="menu-close">${svg('x')}</button>`;
+    document.body.appendChild(m);
+  }
+
+  /* ---------- New post (design 10) ---------- */
+  function build() {
+    const ov = $('postOverlay');
+    if (!ov || ov.classList.contains('ozc')) return;
+    ov.classList.add('ozc');
+    const tools = [['crop','Crop'],['text','Text'],['filter','Filter'],['sticker','Overlay'],['edit','Edit'],['music','Audio']];
+    const add = [['music','Music','later'],['tag','Tag people','later'],['pin','Location','place'],['feel','Feeling','feel'],['poll','Poll','later']];
+    const opt = [['ai','AI label',1],['remix','Allow remix',1],['nocom','Comments off',1],['eye','Hide likes',1],
+                 ['alt','Alt text'],['clock','Schedule']];
+    ov.innerHTML = `
+    <div class="ozc-scroll">
+      <div class="ozc-top">
+        <button type="button" class="ozc-x" data-oz="close">${svg('x')}</button>
+        <h3>New post</h3>
+        <button type="button" class="ozc-share-top" data-oz="share">Share</button>
+      </div>
+      <div class="ozc-steps">
+        ${round('photo','Media','step:ozcMedia')}<em></em>${round('text','Caption','step:ozcWords')}<em></em>
+        ${round('post','Add','step:ozcAdd')}<em></em>${round('globe','Publish','step:ozcPub')}
+      </div>
+
+      <section id="ozcMedia">
+        <div class="ozc-big" id="ozcBig"><div class="ozc-bgl" id="ozcBgA"></div><div class="ozc-bgl" id="ozcBgB"></div><div class="ozc-bgin" id="ozcBgIn"></div><div class="ozc-media" id="ozcMediaBox"></div><div class="ozc-sw" id="ozcSw"></div></div>
+        <div class="ozc-grid6">${tools.map(t => round(t[0], t[1], 'soon')).join('')}</div>
+        <div class="ozc-bar">
+          <b>Recents</b><u></u>
+          <button type="button" class="ozc-pill" data-oz="pick">${svg('multi')}Select</button>
+          <button type="button" class="ozc-circ" data-oz="camera">${svg('cam')}</button>
+        </div>
+        <div class="ozc-gallery" id="mediaPreview"></div>
+        <input type="file" id="fileUpload" hidden accept="image/*,video/*" multiple onchange="previewMedia(this)">
+        <input type="file" id="ozcCamera" hidden accept="image/*,video/*" capture="environment" onchange="previewMedia(this)">
+      </section>
+
+      <section id="ozcWords">
+        <h4 id="ozcCapTitle">Add a caption</h4>
+        <div id="ozcCapSlot"></div>
+        <div class="ozc-bar">
+          <button type="button" class="ozc-pill" data-oz="type:@">@ Mention</button>
+          <button type="button" class="ozc-pill" data-oz="type:#"># Hashtag</button>
+          <u></u><small id="ozcCount">0 / 2200</small>
+        </div>
+      </section>
+
+      <section id="ozcAdd">
+        <h4>Add</h4>
+        <div class="ozc-grid5">${add.map(t => round(t[0], t[1], t[2] || 'soon')).join('')}</div>
+      </section>
+
+      <section id="ozcPub">
+        <h4>Publish to</h4>
+        <div class="ozc-seg">
+          <label><input type="radio" name="postType" value="normal" checked><span>Timeline</span></label>
+          <label><input type="radio" name="postType" value="business"><span>Showcase</span></label>
+        </div>
+        <div class="ozc-opts">${opt.map(o => `<button type="button" data-oz="soon">${svg(o[0])}<span>${o[1]}</span>${o[2] ? '<s></s>' : '<q>›</q>'}</button>`).join('')}</div>
+        <button type="button" class="ozc-draft" data-oz="soon">${svg('draft')}<span>Save as draft</span><q>›</q></button>
+      </section>
+
+      <button type="button" class="publish-btn" onclick="publishPost()">Share</button>
+    </div>
+    <nav class="ozc-modes">
+      <button type="button" class="on">POST</button>
+      <button type="button" data-oz="mode:story">STORY</button>
+      <button type="button" data-oz="mode:reel">REEL</button>
+      <button type="button" data-oz="mode:live">LIVE</button>
+    </nav>`;
+    ov.insertAdjacentHTML('afterbegin', sky);
+    const ta = document.createElement('textarea');
+    ta.id = 'postText'; ta.maxLength = 2200; ta.placeholder = "What's on your mind?";
+    $('ozcBgIn').appendChild(ta);
+    $('ozcSw').innerHTML = BGS.map((b, k) => `<button type="button" class="ozc-swb" data-oz="bg:${k}" style="background:${b[1]}" aria-label="${b[0]}"></button>`).join('');
+    window.nxRenderMediaPreview();
+  }
+
+  /* ---------- gallery ---------- */
+  function urlOf(f) { if (!urls.has(f)) urls.set(f, URL.createObjectURL(f)); return urls.get(f); }
+  const mediaTag = f => f.type.startsWith('video')
+    ? `<video src="${urlOf(f)}" muted playsinline preload="metadata"></video>`
+    : `<img src="${urlOf(f)}" alt="">`;
+
+  function paintBg(k) {
+    const b = BGS[k], on = layer ? $('ozcBgB') : $('ozcBgA'), off = layer ? $('ozcBgA') : $('ozcBgB');
+    on.style.background = b[1]; on.style.opacity = 1; off.style.opacity = 0; layer ^= 1;
+    const box = $('ozcBig'); box.style.setProperty('--oz-ink', b[2]);
+  }
+  function stopFade() { clearInterval(bgTimer); bgTimer = null; }
+  function startFade() {
+    stopFade();
+    if (bgManual || nxSelectedMediaFiles.length || ($('postText') && $('postText').value)) return;
+    bgTimer = setInterval(() => { bgIdx = (bgIdx + 1) % BGS.length; paintBg(bgIdx); }, 2600);
+  }
+  function setMode() {
+    const has = nxSelectedMediaFiles.length > 0, big = $('ozcBig'), ta = $('postText');
+    big.classList.toggle('typing', !has);
+    $('ozcCapTitle').style.display = has ? '' : 'none';
+    (has ? $('ozcCapSlot') : $('ozcBgIn')).appendChild(ta);
+    ta.classList.toggle('ozc-cap', has);
+    ta.placeholder = has ? 'Write a caption…' : "What's on your mind?";
+    if (!has) { paintBg(bgIdx); startFade(); } else stopFade();
+  }
+
+  window.nxRenderMediaPreview = function () {
+    const grid = $('mediaPreview'), big = $('ozcBig');
+    if (!grid || !big) return;
+    const files = nxSelectedMediaFiles;
+    urls.forEach((u, f) => { if (!files.includes(f)) { URL.revokeObjectURL(u); urls.delete(f); } });
+    if (!files.includes(current)) {
+      current = files.slice().sort((a, b) => b.lastModified - a.lastModified)[0] || null;
+    }
+    const at = files.indexOf(current);
+    $('ozcMediaBox').innerHTML = current
+      ? mediaTag(current) +
+        `<span class="ozc-count">${at + 1} / ${files.length}</span>
+         <button type="button" class="ozc-circ ozc-fit" data-oz="fit">${svg('fit')}</button>
+         <button type="button" class="ozc-circ ozc-del" data-oz="remove:${at}">${svg('x')}</button>` : '';
+    const v = big.querySelector('video'); if (v) v.controls = true;
+    grid.innerHTML =
+      `<button type="button" class="ozc-cam" data-oz="camera">${svg('cam')}<span>Camera</span></button>` +
+      files.map((f, i) => `<button type="button" class="ozc-th${f === current ? ' on' : ''}" data-oz="show:${i}">${mediaTag(f)}<b>${i + 1}</b></button>`).join('') +
+      `<button type="button" class="ozc-cam" data-oz="pick">${svg('post')}<span>Add more</span></button>`;
+    setMode();
+  };
+
+  const basePreview = window.previewMedia;
+  window.previewMedia = function (input) {
+    const before = nxSelectedMediaFiles.length;
+    const picked = Array.from(input.files || []);
+    basePreview(input);
+    const added = nxSelectedMediaFiles.slice(before);
+    if (added.length || picked.length) {
+      const newest = added.sort((a, b) => b.lastModified - a.lastModified)[0];
+      if (newest) current = newest;
+      window.nxRenderMediaPreview();
+    }
+  };
+
+  const baseOpen = window.openPostOverlay;
+  window.openPostOverlay = function () {
+    build();
+    baseOpen();
+    bgIdx = 0; bgManual = false; window.nxPickedBg = null; window.nxPlace = '';
+    window.nxRenderMediaPreview();
+    document.body.style.overflow = 'hidden';
+  };
+  const baseClose = window.closePostOverlay;
+  window.closePostOverlay = function () {
+    if ($('postOverlay')) baseClose();
+    current = null; stopFade();
+    window.nxPickedBg = null; window.nxPlace = '';
+    if ($('postText')) $('postText').value = '';
+    window.nxRenderMediaPreview();
+    document.body.style.overflow = '';
+  };
+  const basePublish = window.publishPost;
+  window.publishPost = async function () {
+    const btn = document.querySelector('#postOverlay .publish-btn');
+    if (btn && btn.disabled) return;
+    window.nxPickedBg = (!nxSelectedMediaFiles.length && bgIdx > 0) ? BGS[bgIdx][0] : null;
+    await basePublish();
+    if (btn) btn.textContent = 'Share';
+  };
+
+  function typeIn(str) {
+    const t = $('postText');
+    t.setRangeText(str, t.selectionStart, t.selectionEnd, 'end');
+    t.dispatchEvent(new Event('input', { bubbles: true }));
+    t.focus();
+  }
+
+  /* ---------- small sheets: Feeling + Location ---------- */
+  function closeSheet() { const s = $('ozcSheet'); if (s) s.remove(); }
+  function sheet(title, body) {
+    closeSheet();
+    const s = document.createElement('div'); s.id = 'ozcSheet';
+    s.innerHTML = `<div class="ozc-sheet-in"><i class="ozc-grab"></i>
+      <div class="ozc-sh-top"><b>${title}</b><button type="button" class="ozc-x" data-oz="sheet-close">${svg('x')}</button></div>${body}</div>`;
+    $('postOverlay').appendChild(s);
+  }
+  function openFeel() {
+    sheet('How are you feeling?', `<div class="ozc-feel">${FEEL.map((f, i) =>
+      `<button type="button" data-oz="sheet-feel:${i}"><span>${f[0]}</span><small>${f[1]}</small></button>`).join('')}</div>`);
+  }
+  function pickFeel(i) {
+    const t = $('postText'), tag = ` — feeling ${FEEL[i][0]} ${FEEL[i][1]}`;
+    t.value = t.value.replace(/ — feeling .*$/, '') + tag;
+    t.dispatchEvent(new Event('input', { bubbles: true }));
+    closeSheet();
+  }
+  function openPlace() {
+    sheet('Add location', `<input id="ozcPlace" class="ozc-in" type="text" maxlength="80" placeholder="Search or type a place" value="${(window.nxPlace || '').replace(/"/g, '&quot;')}">
+      <button type="button" class="publish-btn" data-oz="sheet-place">Save location</button>
+      ${window.nxPlace ? '<button type="button" class="ozc-link" data-oz="sheet-place-clear">Remove location</button>' : ''}`);
+    setTimeout(() => $('ozcPlace') && $('ozcPlace').focus(), 50);
+  }
+  function savePlace() { window.nxPlace = ($('ozcPlace').value || '').trim().slice(0, 80); closeSheet(); }
+
+  /* ---------- events ---------- */
+  document.addEventListener('input', e => {
+    if (e.target.id === 'postText') {
+      if ($('ozcCount')) $('ozcCount').textContent = e.target.value.length + ' / 2200';
+      if (e.target.value) stopFade(); else startFade();
+    }
+  });
+
+  document.addEventListener('click', e => {
+    // the header + button opens the menu first
+    const plus = e.target.closest('[onclick*="openPostOverlay"]');
+    if (plus) { e.preventDefault(); e.stopPropagation(); openMenu(); return; }
+
+    const el = e.target.closest('[data-oz]');
+    if (!el) return;
+    const [act, arg] = el.dataset.oz.split(':');
+    if (act === 'mode') go(arg);
+    else if (act === 'menu-close') closeMenu();
+    else if (act === 'close') closePostOverlay();
+    else if (act === 'share') publishPost();
+    else if (act === 'pick') $('fileUpload').click();
+    else if (act === 'camera') $('ozcCamera').click();
+    else if (act === 'show') { current = nxSelectedMediaFiles[+arg]; window.nxRenderMediaPreview(); }
+    else if (act === 'remove') nxRemoveMediaAt(+arg);
+    else if (act === 'fit') $('ozcBig').classList.toggle('contain');
+    else if (act === 'type') typeIn(arg);
+    else if (act === 'bg') { bgManual = true; stopFade(); bgIdx = +arg; paintBg(bgIdx); }
+    else if (act === 'feel') openFeel();
+    else if (act === 'place') openPlace();
+    else if (act === 'later') { window.nxToast ? nxToast('Coming in the next update') : 0; }
+    else if (act === 'sheet-close') closeSheet();
+    else if (act === 'sheet-feel') pickFeel(+arg);
+    else if (act === 'sheet-place') savePlace();
+    else if (act === 'sheet-place-clear') { window.nxPlace = ''; closeSheet(); }
+    else if (act === 'step') $(arg).scrollIntoView({ behavior: 'smooth', block: 'start' });
+    else soon();
+  }, true);
+})();
+/* ===== ORYZON CREATE FLOW — END ===== */
+     
