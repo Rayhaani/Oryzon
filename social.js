@@ -2889,7 +2889,25 @@ const NexusSettings = (function () {
                 var r = await app2.auth().signInWithEmailAndPassword(email, cur);
                 await r.user.updatePassword(nw); try { await app2.auth().signOut(); } catch (x) {}
             }
-            toast('Password changed'); busy = false; back();
+            try {
+  var mineId = thisDevice();
+  var ss = await db.collection('users')
+    .doc(me()).collection('sessions').get();
+  var dels = [];
+  ss.forEach(function (d) {
+    if (d.id !== mineId) {
+      dels.push(db.collection('users')
+        .doc(me()).collection('sessions')
+        .doc(d.id).delete());
+    }
+  });
+  await Promise.all(dels);
+  sessList = null;
+} catch (x) {}
+toast('Password changed. Other devices '
+  + 'were logged out');
+busy = false;
+back();
         } catch (e) { busy = false; if (b) { b.disabled = false; b.textContent = 'Change password'; } toast(authError(e)); }
     }
     async function loadSessions() {
