@@ -111,7 +111,7 @@
           'media-upload.js?v=20261020',
            'chat-composer.js',
            'post-card-template.js',
-            'group.js?v=15'
+            'group.js?v=16'
         ],
         // pages.html (na "Pages", ba na kowace group tab a chats.html ba) —
         // dogaro iri daya da group.html: firebase compat SDKs + post-card-
