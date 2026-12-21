@@ -9277,7 +9277,6 @@ function mbRenderOperatingHoursRows(hoursData) {
 async function mbOpenBusinessSettings() {
     const username = localStorage.getItem("nexus_user_session");
     if (!username) { showGlobalToast('⚠️ Please login again.'); return; }
-    document.getElementById('my-business-overlay').style.display = 'none';
     document.getElementById('mb-business-settings-overlay').style.display = 'flex';
 
     const snap = await firebase.database().ref('providers/' + username).once('value');
