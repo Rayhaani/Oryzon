@@ -111,7 +111,7 @@
           'media-upload.js?v=20261020',
            'chat-composer.js',
            'post-card-template.js',
-            'group.js?v=16'
+            'group.js?v=17'
         ],
         // pages.html (na "Pages", ba na kowace group tab a chats.html ba) —
         // dogaro iri daya da group.html: firebase compat SDKs + post-card-
@@ -269,7 +269,7 @@
     'group.html': [
         'https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Orbitron:wght@600;800&display=swap',
         'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css',
-        'group.css?v=4'
+        'group.css?v=5'
     ],
     'pages.html': [
         'https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Orbitron:wght@600;800&display=swap',
