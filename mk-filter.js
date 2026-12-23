@@ -40,8 +40,7 @@
       + '.mkf-menu{position:fixed;width:240px;z-index:9301;display:flex;flex-direction:column;gap:8px;max-height:calc(100vh - 90px);overflow-y:auto}'
       + '.mkf-card{background:#141414;border-radius:16px;padding:2px 0}.mkf-sh{font-size:10.5px;letter-spacing:.6px;color:rgba(255,255,255,.4);padding:10px 16px 2px}'
       + '.mkf-it{display:flex;justify-content:space-between;align-items:center;padding:0 16px;height:36px;font-size:14px;font-weight:500;color:#fff;cursor:pointer}'
-      + '.mkf-it span{color:#8a8a8a;font-size:13px;font-weight:400}.mkf-it.on,.mkf-it.on span{color:#E3C48D}.mkf-it:active{background:rgba(255,255,255,.05)}'
-      + '.mkf-close{flex:none;height:42px;border-radius:21px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:15px;cursor:pointer;background:radial-gradient(ellipse 90% 140% at 48% 0%,#AE9871 0%,#9F8963 22%,#866543 50%,#75522E 72%,#614020 100%)}';
+      + '.mkf-it span{color:#8a8a8a;font-size:13px;font-weight:400}.mkf-it.on,.mkf-it.on span{color:#E3C48D}.mkf-it:active{background:rgba(255,255,255,.05)}';
     document.head.appendChild(s);
   }
   function row(label, val, on, act) { return '<div class="mkf-it' + (on ? ' on' : '') + '" data-a="' + act + '">' + label + '<span>' + val + '</span></div>'; }
@@ -55,7 +54,7 @@
       + row('Verified vendors only', S.verified ? 'On' : 'Off', S.verified, 'verified')
       + row('In stock only', S.stock ? 'On' : 'Off', S.stock, 'stock')
       + row('Near me', near ? 'On' : 'Off', near, 'near') + '</div>'
-      + '<div class="mkf-card"><div class="mkf-it" data-a="clear">Clear filters</div></div><div class="mkf-close" data-a="close">Close</div>';
+      + '<div class="mkf-card"><div class="mkf-it" data-a="clear">Clear filters</div></div>';
   }
   function sync() { var b = document.getElementById('mkFilterBtn'); if (b) b.classList.toggle('on', anyOn()); if (menu) menu.innerHTML = build(); }
   function apply() { if (window.mkRefreshGrid) window.mkRefreshGrid(); sync(); }
@@ -71,7 +70,6 @@
     else if (a === 'stock') { S.stock = !S.stock; apply(); }
     else if (a === 'near') { closeMenu(); if (window.toggleNearMe) window.toggleNearMe(); }
     else if (a === 'clear') { S.sort = 'new'; S.verified = false; S.stock = false; apply(); }
-    else if (a === 'close') closeMenu();
   }
   function open() {
     closeMenu(); css();
