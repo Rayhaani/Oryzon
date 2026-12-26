@@ -912,7 +912,16 @@ currentContentEl.style.removeProperty('visibility');
             });
             return;
         }
-       
+                // Back daga profile da aka buɗe daga wani screen da ya nemi a dawo da shi (misali Add friends)
+        var _bt = null;
+        try { _bt = JSON.parse(sessionStorage.getItem('nx_back_to') || 'null'); } catch (err) {}
+        if (_bt && _bt.to && _bt.from === currentPath && (Date.now() - (_bt.t || 0)) < 15 * 60 * 1000) {
+            sessionStorage.removeItem('nx_back_to');
+            navigateTo(_bt.to, { pushHistory: false }).then(function () {
+                window.history.pushState({ nexusRoute: _bt.to }, '', new URL(_bt.to, window.location.href).href);
+            });
+            return;
+        }  
         const poppedPath = (e.state && e.state.nexusRoute) || normalizePath(window.location.pathname);
         const wasOnHome = (currentPath === 'social.html');
 
