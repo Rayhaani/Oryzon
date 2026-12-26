@@ -1483,8 +1483,21 @@ const closeViewerFromButton = () => {
             }
             if (prev === emoji) { m.myReaction = null; }
             else { m.reactions[emoji] = (m.reactions[emoji] || 0) + 1; m.myReaction = emoji; }
+            if (groupSlug && !/^c\d+$/.test(String(id))) {   // save it, so it is still there after a refresh and the other members see it
+                try {
+                    groupRef().collection('messages').doc(id)
+                        .update(new firebase.firestore.FieldPath('rx', currentUsername), m.myReaction || FieldValue.delete())
+                        .catch(e => { console.warn('reaction not saved:', e && e.message); showToast('Could not save your reaction', 'fa-triangle-exclamation'); });
+                } catch (e) { console.warn('reaction not saved:', e && e.message); }
+                        }
             closeMsgTray();
             renderChatFlow();
+        }
+            // reactions are saved on the message as rx = { username: emoji }; the counts are worked out from it on load
+        function nxRxCounts(rx) {
+            const o = {};
+            Object.keys(rx || {}).forEach(u => { const e = rx[u]; if (e) o[e] = (o[e] || 0) + 1; });
+            return o;
         }
         function trayReply() {
             const m = chatMessages.find(x => x.id === activeTrayMsgId);
@@ -1858,7 +1871,7 @@ const closeViewerFromButton = () => {
                         viewOnce: !!data.viewOnce,
                         viewedBy: data.viewedBy || [],
                         time: data.timestamp && data.timestamp.toDate ? data.timestamp.toDate() : new Date(),
-                        reactions: {},
+                        reactions: nxRxCounts(data.rx), myReaction: (data.rx && data.rx[currentUsername]) || null,
                         starred: false,
                         replyTo: data.replyTo || null,
                         sys: data.sys === true,
@@ -5287,7 +5300,7 @@ if (_mv) {
         // SPA nav) — router.js only auto-runs init() on SPA navigation, so
         // fire it once manually here if this IS the page that just loaded.
         if (window.NexusRouter.getCurrentPath() === 'group.html' && document.readyState === 'loading') {
-            initPage();
+            Promise.resolve().then(initPage);
         }
       function toggleAttachMenu() {
             document.getElementById('attachMenu').classList.toggle('open');
