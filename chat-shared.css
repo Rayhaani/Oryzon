@@ -525,3 +525,102 @@ body, body *:not(i):not([class*="fa-"]):not(svg):not(svg *) { font-family: 'Inte
 /* back arrow in the chat header (1:1 chat) */
 .back-trigger { width: 30px; height: 36px; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; margin-left: -4px; }
 #chat-header-bar { display: flex; }
+
+
+/* ============================================================
+   MESSAGE ACTIONS (group + chats): overlay, reaction pills, reactions sheet,
+   selection mode, forward picker
+   ============================================================ */
+/* the avatar sits beside the LAST bubble of a run, not the first */
+.msg-row.incoming.pos-first .msg-avatar, .msg-row.incoming.pos-middle .msg-avatar { visibility: hidden; }
+.msg-row.incoming.grouped-follow.pos-last .msg-avatar { visibility: visible; }
+
+/* reaction pill under the bubble */
+.msg-row.has-rx { margin-bottom: 22px; }
+.nx-rxp { position: absolute; bottom: -18px; left: 10px; height: 22px; min-width: 34px; padding: 0 8px; border-radius: 11px; background: #1d1d1d; border: 2px solid #050505; display: flex; align-items: center; justify-content: center; gap: 4px; font-size: 13px; line-height: 1; color: #fff; white-space: nowrap; z-index: 2; cursor: pointer; box-sizing: border-box; }
+.msg-row.outgoing .nx-rxp { left: auto; right: 10px; }
+.nx-rxp b { font-size: 11.5px; font-weight: 600; color: rgba(255,255,255,0.8); }
+
+/* long-press overlay: reaction bar above the message, menu cards below it. The page is not blurred. */
+#nxOv { position: fixed; inset: 0; z-index: 26000; display: none; font-family: 'Inter', sans-serif; }
+.nx-rbar { position: absolute; display: flex; align-items: center; gap: 2px; height: 46px; padding: 0 6px 0 8px; background: #141414; border-radius: 23px; box-shadow: 0 10px 30px rgba(0,0,0,0.45); }
+.nx-e { width: 33px; height: 36px; display: flex; align-items: center; justify-content: center; font-size: 23px; cursor: pointer; }
+.nx-e:active { transform: scale(1.2); }
+.nx-e.mine { background: rgba(227,196,141,0.22); border-radius: 50%; width: 34px; height: 34px; }
+.nx-chev { width: 30px; height: 30px; border-radius: 50%; background: #262626; display: flex; align-items: center; justify-content: center; margin-left: 4px; color: #fff; cursor: pointer; }
+.nx-menu { position: absolute; width: 232px; display: flex; flex-direction: column; gap: 8px; }
+.nx-card { background: #141414; border-radius: 16px; padding: 2px 0; box-shadow: 0 10px 30px rgba(0,0,0,0.45); }
+.nx-it { height: 44px; display: flex; align-items: center; gap: 14px; padding: 0 16px; font-size: 15px; font-weight: 500; color: #fff; cursor: pointer; }
+.nx-it svg { color: rgba(255,255,255,0.7); flex-shrink: 0; }
+.nx-it + .nx-it { border-top: 1px solid #1b1b1b; }
+.nx-it:active { background: rgba(255,255,255,0.05); }
+.nx-panel { position: absolute; width: 316px; max-width: calc(100vw - 16px); background: #141414; border-radius: 18px; padding: 10px 8px 8px; box-shadow: 0 10px 30px rgba(0,0,0,0.45); box-sizing: border-box; }
+.nx-lab { font-size: 13px; color: rgba(255,255,255,0.55); padding: 2px 8px 6px; font-weight: 600; }
+.nx-grid { display: grid; grid-template-columns: repeat(7, 1fr); }
+.nx-grid span { height: 40px; display: flex; align-items: center; justify-content: center; font-size: 25px; cursor: pointer; }
+.nx-grid span.mine { background: rgba(227,196,141,0.22); border-radius: 50%; }
+.nx-grid-all { max-height: 220px; overflow-y: auto; scrollbar-width: none; }
+.nx-grid-all::-webkit-scrollbar { display: none; }
+
+/* reactions sheet: fixed size, everything but the handle scrolls */
+#nxRxSh { position: fixed; inset: 0; z-index: 26500; display: none; font-family: 'Inter', sans-serif; }
+.nx-sh-dim { position: absolute; inset: 0; background: rgba(0,0,0,0.55); }
+.nx-sh { position: absolute; left: 0; right: 0; bottom: 0; height: 300px; background: #141414; border-radius: 20px 20px 0 0; display: flex; flex-direction: column; overflow: hidden; transition: height .22s ease; box-shadow: 0 -10px 30px rgba(0,0,0,0.5); }
+.nx-sh.full { height: calc(100% - 90px); }
+.nx-sh-top { height: 24px; flex-shrink: 0; touch-action: none; display: flex; align-items: flex-start; justify-content: center; padding-top: 8px; box-sizing: border-box; }
+.nx-sh-grab { width: 40px; height: 4px; border-radius: 2px; background: rgba(255,255,255,0.25); }
+.nx-sh-list { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none; overscroll-behavior: contain; }
+.nx-sh-list::-webkit-scrollbar { display: none; }
+.nx-sh-h { font-size: 17px; font-weight: 600; margin: 4px 16px 10px; color: #fff; }
+.nx-chips { display: flex; gap: 8px; padding: 0 16px 8px; overflow-x: auto; scrollbar-width: none; }
+.nx-chips::-webkit-scrollbar { display: none; }
+.nx-chip { height: 32px; min-width: 72px; padding: 0 10px; box-sizing: border-box; border-radius: 16px; background: rgba(255,255,255,0.08); display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 14px; font-weight: 600; color: rgba(255,255,255,0.65); flex-shrink: 0; cursor: pointer; }
+.nx-chip.on { background: rgba(255,255,255,0.16); color: #fff; }
+.nx-ce { font-size: 16px; }
+.nx-sh-lab { font-size: 15px; color: #fff; font-weight: 600; padding: 8px 16px 0; }
+.nx-prow { display: flex; align-items: center; gap: 12px; padding: 6px 15px; min-height: 60px; box-sizing: border-box; }
+.nx-pav { width: 48px; height: 48px; border-radius: 50%; background: #1a1a1a; border: 2px solid #E3C48D; color: #E3C48D; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 16px; overflow: hidden; flex-shrink: 0; box-sizing: border-box; }
+.nx-pav img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.nx-pnm { text-transform: capitalize; flex: 1; min-width: 0; font-size: 15px; font-weight: 500; color: #fff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nx-pnm small { display: block; font-size: 12px; font-weight: 400; color: rgba(255,255,255,0.5); margin-top: 1px; }
+.nx-pem { font-size: 26px; }
+
+/* selection mode: whole row highlighted, no circles */
+#chat-flow .msg-row.nx-sel::before { content: ''; position: absolute; top: -3px; bottom: -3px; left: -100vw; right: -100vw; background: rgba(227,196,141,0.16); pointer-events: none; z-index: 0; }
+#chat-flow .msg-row.nx-sel > .msg-avatar { position: relative; z-index: 1; }
+#nxSelTop { position: fixed; top: 0; left: 0; right: 0; z-index: 26100; display: none; align-items: center; padding: 0 14px; box-sizing: border-box; gap: 22px; font-family: 'Inter', sans-serif; }
+body.nx-selecting #nxSelTop { display: flex; }
+.nx-sn { flex: 1; font-size: 18px; font-weight: 600; color: #fff; margin-left: 0; }
+.nx-si { color: #fff; display: flex; align-items: center; cursor: pointer; }
+#nxSelBot { position: fixed; left: 0; right: 0; bottom: 0; z-index: 26100; align-items: center; gap: 10px; padding: 0 12px env(safe-area-inset-bottom); box-sizing: border-box; background: #050505; font-family: 'Inter', sans-serif; }
+body:not(.nx-selecting) #nxSelBot { display: none !important; }
+.nx-pill { flex: 0 0 calc(50% - 6px); height: 46px; border-radius: 23px; background: #141414; display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 15px; font-weight: 600; color: #fff; cursor: pointer; }
+.nx-pill:active { background: #1d1d1d; }
+
+/* forward picker (same header search + tabs as the chats page) */
+#nxFwd { position: fixed; inset: 0; z-index: 26800; background: #000; display: none; flex-direction: column; font-family: 'Inter', sans-serif; color: #fff; }
+.nxf-top { position: relative; display: flex; align-items: center; gap: 14px; padding: 20px 15px; flex-shrink: 0; }
+.nxf-top h1 { flex: 1; font-size: 20px; font-weight: 600; letter-spacing: -0.5px; margin: 0; color: #fff; }
+.nxf-back { display: flex; cursor: pointer; color: #fff; }
+.nxf-icons { display: flex; gap: 16px; color: #fff; cursor: pointer; }
+.nxf-search { position: absolute; inset: 0; background: #000; display: flex; align-items: flex-end; gap: 10px; padding: 0 15px 8px; opacity: 0; pointer-events: none; transition: opacity .2s; }
+.nxf-search.active { opacity: 1; pointer-events: auto; }
+.nxf-input { flex: 1; min-width: 0; height: 41px; border: 0; outline: 0; border-radius: 999px; background: rgba(255,255,255,0.04); padding: 0 16px; color: #fff; font-size: 14px; font-family: inherit; box-sizing: border-box; }
+.nxf-input::placeholder { color: rgba(255,255,255,0.4); }
+.nxf-x { height: 41px; display: flex; align-items: center; color: #fff; cursor: pointer; }
+.nxf-tabs { display: flex; padding: 3px; margin: 0 12px 8px; background: rgba(255,255,255,0.04); border-radius: 999px; flex-shrink: 0; }
+.nxf-tab { flex: 1 0 auto; padding: 9px 14px; font-size: 14px; font-weight: 600; border-radius: 999px; background: transparent; border: 0; color: rgba(255,255,255,0.5); font-family: inherit; white-space: nowrap; cursor: pointer; }
+.nxf-tab.active { background: rgba(255,255,255,0.1); color: #fff; }
+.nxf-list { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none; padding-bottom: 90px; }
+.nxf-list::-webkit-scrollbar { display: none; }
+.nxf-row { display: flex; align-items: center; gap: 12px; padding: 6px 15px; min-height: 60px; box-sizing: border-box; cursor: pointer; }
+.nxf-row:active { background: rgba(255,255,255,0.03); }
+.nxf-av { width: 48px; height: 48px; border-radius: 50%; background: #1a1a1a; border: 2px solid #E3C48D; color: #E3C48D; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 16px; overflow: hidden; flex-shrink: 0; box-sizing: border-box; }
+.nxf-av img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.nxf-tx { flex: 1; min-width: 0; }
+.nxf-nm { font-size: 15px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nxf-sb { font-size: 13px; color: rgba(255,255,255,0.55); margin-top: 2px; }
+.nxf-ck { width: 22px; height: 22px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.35); display: flex; align-items: center; justify-content: center; flex-shrink: 0; box-sizing: border-box; color: #000; }
+.nxf-ck.on { background: #fff; border-color: #fff; }
+.nxf-empty { text-align: center; color: rgba(255,255,255,0.45); padding: 40px 24px; font-size: 14px; }
+.nxf-send { position: absolute; left: 16px; right: 16px; bottom: calc(22px + env(safe-area-inset-bottom)); height: 46px; border-radius: 14px; background: linear-gradient(135deg, #B59A6B, #6B4B2A); display: none; align-items: center; justify-content: center; font-weight: 700; font-size: 15px; color: #fff; cursor: pointer; }
