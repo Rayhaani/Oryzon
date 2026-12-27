@@ -1,0 +1,1693 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CORE ADMIN</title>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@300;500;700&family=Syncopate:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+
+    <style>
+        /* ASALIN ADMIN PANEL STYLES - BA A TABA BA */
+        :root { --aqua: #00f2fe; --neon-red: #ff0055; --neon-gold: #ffac00; --bg: #030712; }
+        
+        body { 
+            background: var(--bg); color: #fff; 
+            font-family: 'Quicksand', sans-serif;
+            background-image: 
+                linear-gradient(to bottom, rgba(0, 242, 254, 0.03) 1px, transparent 1px),
+                linear-gradient(to right, rgba(0, 242, 254, 0.03) 1px, transparent 1px);
+            background-size: 30px 30px;
+            min-height: 100vh;
+        }
+        
+        .orbitron { font-family: 'Syncopate', sans-serif; text-transform: uppercase; letter-spacing: 2px; }
+        .glass-panel { background: rgba(255, 255, 255, 0.01); backdrop-filter: blur(30px); border: 1px solid rgba(0, 242, 254, 0.1); }
+        .stat-card-slim { background: rgba(255, 255, 255, 0.02); border-bottom: 2px solid var(--aqua); padding: 10px 15px; border-radius: 12px; transition: all 0.3s ease; }
+        .btn-action { font-size: 10px; font-weight: 700; padding: 12px; border-radius: 10px; transition: all 0.3s ease; border: 1px solid transparent; text-transform: uppercase; white-space: nowrap; flex: 1; }
+        .btn-suspend { color: var(--neon-gold); border-color: rgba(255, 172, 0, 0.3); background: rgba(255, 172, 0, 0.05); }
+        .btn-suspend:hover { background: var(--neon-gold); color: black; box-shadow: 0 0 15px rgba(255, 172, 0, 0.3); }
+        .btn-ban { color: var(--neon-red); border-color: rgba(255, 0, 85, 0.3); background: rgba(255, 0, 85, 0.05); }
+        .btn-ban:hover { background: var(--neon-red); color: white; box-shadow: 0 0 15px rgba(255, 0, 85, 0.3); }
+        .btn-delete { color: #fff; border-color: rgba(255, 255, 255, 0.2); background: rgba(255, 255, 255, 0.05); }
+        .btn-delete:hover { background: #fff; color: black; }
+        .btn-update { color: var(--aqua); border-color: rgba(0, 242, 254, 0.3); background: rgba(0, 242, 254, 0.05); padding: 10px 20px; font-size: 10px; font-weight: 700; border-radius: 8px; }
+        tr { cursor: pointer; transition: background 0.3s; }
+        tr:hover { background: rgba(0, 242, 254, 0.05); }
+        .details-row { display: none; }
+        .details-row.active { display: table-row; }
+        .glow-text { text-shadow: 0 0 10px var(--aqua); }
+        table { table-layout: fixed; width: 100%; border-collapse: collapse; }
+        td, th { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 12px 8px; }
+        .v-badge { font-size: 9px; font-weight: 700; padding: 2px 6px; border-radius: 4px; }
+
+        /* --- 3 DOTS MENU (TURA SAMA KADAN) --- */
+        .menu-dots {
+            position: fixed; 
+            top: 20px; /* An riga shi sama daga 50px zuwa 20px */
+            left: 25px; 
+            z-index: 1100;
+            cursor: pointer; display: flex; flex-direction: column; gap: 4px;
+        }
+        .menu-dots span {
+            width: 5px; height: 5px; background: var(--aqua);
+            border-radius: 50%; box-shadow: 0 0 8px var(--aqua);
+        }
+
+        /* --- SIDEBAR MENU (ICONS ONLY + GLOW) --- */
+        .synergy-sidebar {
+            width: 90px; height: 100vh; background: rgba(2, 6, 23, 0.98);
+            backdrop-filter: blur(30px); border-right: 1px solid rgba(0, 242, 254, 0.1);
+            display: flex; flex-direction: column; align-items: center;
+            position: fixed; left: -95px; top: 0; z-index: 1050;
+            transition: left 0.3s ease; padding-top: 50px;
+        }
+        .synergy-sidebar.show { left: 0; }
+        
+        .nav-link {
+            width: 55px; height: 55px; display: flex; align-items: center; justify-content: center;
+            margin-bottom: 25px; border-radius: 12px; position: relative;
+            transition: all 0.3s ease; text-decoration: none; color: rgba(255,255,255,0.4);
+        }
+        .nav-icon { font-size: 22px; filter: drop-shadow(0 0 5px rgba(0, 242, 254, 0.1)); z-index: 2; }
+        
+        .nav-link.active {
+            background: rgba(0, 242, 254, 0.1);
+            border: 1px solid rgba(0, 242, 254, 0.3);
+            box-shadow: 0 0 20px rgba(0, 242, 254, 0.2);
+            color: #fff;
+        }
+        .nav-link.active::before {
+            content: ''; position: absolute; left: -12px; width: 4px; height: 25px;
+            background: var(--aqua); border-radius: 0 4px 4px 0; box-shadow: 0 0 15px var(--aqua);
+        }
+        .logout-link { margin-top: auto; margin-bottom: 40px; background: rgba(255, 0, 85, 0.05); border: 1px solid rgba(255, 0, 85, 0.1); color: #ff0055; }
+
+        .overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 1040; display: none; }
+        .overlay.active { display: block; }
+
+        /* --- LEADERS COMMAND OVERLAY --- */
+        .leaders-overlay {
+            position: fixed; inset: 0; z-index: 1300;
+            background: var(--bg);
+            background-image:
+                linear-gradient(to bottom, rgba(255, 172, 0, 0.03) 1px, transparent 1px),
+                linear-gradient(to right, rgba(255, 172, 0, 0.03) 1px, transparent 1px);
+            background-size: 30px 30px;
+            display: none;
+            overflow-y: auto;
+        }
+        .leaders-overlay.active { display: block; }
+        .leaders-close-btn {
+            position: fixed; top: 20px; right: 20px; z-index: 1310;
+            width: 40px; height: 40px; border-radius: 50%;
+            background: rgba(255,255,255,0.05); border: 1px solid rgba(255,172,0,0.3);
+            color: #ffac00; font-size: 18px; display: flex; align-items: center; justify-content: center;
+            cursor: pointer; transition: all 0.2s ease;
+        }
+        .leaders-close-btn:hover { background: #ffac00; color: black; }
+        .leader-stat-card { background: rgba(255, 255, 255, 0.02); border-bottom: 2px solid var(--neon-gold); padding: 10px 15px; border-radius: 12px; text-align: center; }
+        .leader-badge { font-size: 9px; font-weight: 700; padding: 3px 8px; border-radius: 6px; text-transform: uppercase; border: 1px solid transparent; }
+        .leader-badge.active { color: #22c55e; background: rgba(34,197,94,0.1); border-color: rgba(34,197,94,0.3); }
+        .leader-badge.suspended { color: var(--neon-gold); background: rgba(255,172,0,0.1); border-color: rgba(255,172,0,0.3); }
+        .leader-badge.banned { color: var(--neon-red); background: rgba(255,0,85,0.1); border-color: rgba(255,0,85,0.3); }
+        .leader-action-btn { font-size: 9px; font-weight: 700; padding: 8px 10px; border-radius: 8px; text-transform: uppercase; border: 1px solid transparent; cursor: pointer; transition: all 0.2s ease; white-space: nowrap; }
+        .leader-action-btn.suspend { color: var(--neon-gold); border-color: rgba(255,172,0,0.3); background: rgba(255,172,0,0.05); }
+        .leader-action-btn.suspend:hover { background: var(--neon-gold); color: black; }
+        .leader-action-btn.reinstate { color: #22c55e; border-color: rgba(34,197,94,0.3); background: rgba(34,197,94,0.05); }
+        .leader-action-btn.reinstate:hover { background: #22c55e; color: black; }
+        .leader-action-btn.ban { color: var(--neon-red); border-color: rgba(255,0,85,0.3); background: rgba(255,0,85,0.05); }
+        .leader-action-btn.ban:hover { background: var(--neon-red); color: white; }
+        .leader-action-btn.remove { color: #fff; border-color: rgba(255,255,255,0.2); background: rgba(255,255,255,0.05); }
+        .leader-action-btn.remove:hover { background: #fff; color: black; }
+        .leader-filter-btn { font-size: 10px; font-weight: 700; padding: 8px 14px; border-radius: 8px; text-transform: uppercase; border: 1px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.02); color: rgba(255,255,255,0.5); cursor: pointer; transition: all 0.2s ease; white-space: nowrap; }
+        .leader-filter-btn.active { border-color: var(--neon-gold); color: var(--neon-gold); background: rgba(255,172,0,0.08); }
+/* ═══ P2P ADMIN OVERLAY (wallet design, scoped to #p2pOverlay) ═══ */
+#p2pOverlay{--bg:#0d0f14;
+    --vonk-a:#a78bfa;   
+    --vonk-b:#f472b6;   
+    --card:#0b1120;
+    --line:rgba(148,163,184,0.12);
+    --accent-1:#a78bfa;
+    --accent-2:#f472b6;}
+#p2pOverlay{background: var(--bg);
+    color:#fff;
+    font-family:'Quicksand', sans-serif;
+    margin:0; padding:0;
+    background-image: radial-gradient(circle at 50% 50%, rgba(112,0,255,0.15), transparent), url('https://www.transparenttextures.com/patterns/carbon-fibre.png');
+    background-color: var(--bg);
+    min-height:100vh;}
+#p2pOverlay .brand-font{font-family:'Syncopate', sans-serif;}
+#p2pOverlay .spark-edge{position:relative;
+  overflow:hidden;
+  isolation:isolate;
+  transform:translateZ(0);}
+#p2pOverlay .spark-edge::before{content:'';
+    position:absolute; inset:0;
+    padding:1px;
+    border-radius:inherit;
+    background: linear-gradient(120deg, transparent 0%, var(--vonk-b) 45%, var(--vonk-a) 55%, transparent 100%);
+    background-size:250% 250%;
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    animation: sparkmove 5s linear infinite;
+    pointer-events:none;}
+@keyframes sparkmove{
+    0%{ background-position:0% 0%; }
+    100%{ background-position:200% 200%; }
+  }
+#p2pOverlay .bolt-pulse{animation: boltpulse 2.2s ease-in-out infinite;}
+@keyframes boltpulse{
+    0%,100%{ filter:drop-shadow(0 0 2px rgba(244,114,182,.5)); }
+    50%{ filter:drop-shadow(0 0 10px rgba(167,139,250,.9)); }
+  }
+#p2pOverlay .card{background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0));
+    border:1px solid var(--line);
+    border-radius:20px;}
+#p2pOverlay .grad-text{background: linear-gradient(90deg, var(--vonk-b), var(--vonk-a));
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;}
+#p2pOverlay .pressable{transition: transform .12s ease, background-color .12s ease;}
+#p2pOverlay .pressable:active{transform: scale(0.96);}
+#p2pOverlay .glow-dot{box-shadow:0 0 8px 2px rgba(167,139,250,0.7);}
+#p2pOverlay .locked{position:relative; overflow:hidden;}
+#p2pOverlay .locked .overlay{position:absolute; inset:0;
+    background: rgba(2,6,23,0.72);
+    backdrop-filter: blur(3px);
+    display:flex; align-items:center; justify-content:center; flex-direction:column; gap:6px;}
+#p2pOverlay .soon-badge{background: linear-gradient(90deg,var(--vonk-a),var(--vonk-b));
+    color:#020617; font-weight:700; font-size:10px;
+    padding:3px 10px; border-radius:999px; letter-spacing:.06em;}
+#p2pOverlay::-webkit-scrollbar, #p2pOverlay ::-webkit-scrollbar{display:none;}
+#p2pOverlay #synergy-dock{position: fixed;
+    bottom: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(94%, 460px);
+    z-index: 60000;
+    border-radius: 32px;
+    background: rgba(5, 10, 21, 0.55);
+    backdrop-filter: blur(16px) saturate(180%);
+    -webkit-backdrop-filter: blur(16px) saturate(180%);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-top: 1px solid rgba(244, 114, 182, 0.25);
+    box-shadow: 0 20px 60px -10px rgba(0, 0, 0, 0.7), 0 0 40px rgba(167, 139, 250, 0.06);
+    padding: 6px 8px calc(6px + env(safe-area-inset-bottom)) 8px;}
+#p2pOverlay #dock-trace{position: relative;
+    height: 1px;
+    margin: 0 20px 4px 20px;
+    background: linear-gradient(90deg, transparent, rgba(167, 139, 250, 0.15) 15%, rgba(167, 139, 250, 0.15) 85%, transparent);}
+#p2pOverlay #dock-pulse{position: absolute;
+    top: -2px;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: #a78bfa;
+    box-shadow: 0 0 8px #a78bfa, 0 0 16px rgba(167, 139, 250, 0.6);
+    transition: left 0.45s cubic-bezier(0.65, 0, 0.35, 1);}
+#p2pOverlay #dock-items{display: flex;
+    align-items: flex-end;
+    justify-content: space-between;}
+#p2pOverlay .dock-node{flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 2px;
+    padding: 2px 0 0 0;
+    cursor: pointer;
+    background: none;
+    border: none;
+    position: relative;}
+#p2pOverlay .dock-icon-shell{width: 48px;
+    height: 48px;
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    transition: all 0.35s cubic-bezier(0.19, 1, 0.22, 1);
+    background: transparent;}
+#p2pOverlay .dock-node svg{width: 24px;
+    height: 24px;
+    stroke: rgba(255,255,255,0.45);
+    fill: none;
+    stroke-width: 2;
+    transition: all 0.3s ease;}
+#p2pOverlay .dock-label{font-family: 'Syncopate', sans-serif;
+    font-size: 6.5px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.35);
+    max-height: 0;
+    opacity: 0;
+    transform: translateY(-2px);
+    transition: all 0.35s ease;
+    overflow: hidden;}
+#p2pOverlay .dock-node.active .dock-icon-shell{background: rgba(167, 139, 250, 0.08);
+    box-shadow: 0 0 0 1px rgba(167, 139, 250, 0.25), 0 0 18px rgba(167, 139, 250, 0.15);
+    transform: translateY(-6px);}
+#p2pOverlay .dock-node.active svg{stroke: #a78bfa;}
+#p2pOverlay .dock-node.active .dock-label{color: #a78bfa;
+    max-height: 12px;
+    opacity: 1;
+    transform: translateY(0);}
+#p2pOverlay .dock-ring{position: absolute;
+    inset: -3px;
+    border-radius: 50%;
+    pointer-events: none;}
+#p2pOverlay .dock-live-dot{position: absolute;
+    top: 2px;
+    right: 2px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #4ade80;
+    box-shadow: 0 0 6px #4ade80;
+    border: 1.5px solid #050a15;}
+#p2pOverlay #profile-sheet{position: fixed;
+    left: 50%;
+    bottom: 0;
+    transform: translate(-50%, 100%);
+    width: min(94%, 460px);
+    z-index: 70000;
+    background: var(--bg);
+    background-image:
+        radial-gradient(circle at 50% 50%, rgba(112, 0, 255, 0.15), transparent),
+        url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPSc4JyBoZWlnaHQ9JzgnPjxyZWN0IHdpZHRoPSc4JyBoZWlnaHQ9JzgnIGZpbGw9J25vbmUnLz48cGF0aCBkPSdNMCA4TDggMFpNLTEgMUwxIC0xWk03IDlMOSA3Wicgc3Ryb2tlPSdyZ2JhKDI1NSwyNTUsMjU1LDAuMDQ1KScgc3Ryb2tlLXdpZHRoPScxJy8+PC9zdmc+Cg==');
+    border: 1px solid rgba(167,139,250,0.15);
+    border-bottom: none;
+    border-top: 2px solid var(--accent-2);
+    border-radius: 24px 24px 0 0;
+    padding: 6px 16px calc(14px + env(safe-area-inset-bottom)) 16px;
+    transition: transform 0.45s cubic-bezier(0.19, 1, 0.22, 1);
+    box-shadow: 0 -20px 60px rgba(0,0,0,0.6);
+    font-family: 'Quicksand', sans-serif;}
+#p2pOverlay #profile-sheet.active{transform: translate(-50%, 0);}
+#p2pOverlay .sheet-handle{width: 32px; height: 4px;
+    background: rgba(255,255,255,0.15);
+    border-radius: 10px;
+    margin: 6px auto 8px auto;}
+#p2pOverlay .sheet-item{display: flex; align-items: center; gap: 12px;
+    padding: 9px 6px;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    border-radius: 14px;
+    cursor: pointer;
+    transition: background 0.2s ease;}
+#p2pOverlay .sheet-item:last-child{border-bottom: none;}
+#p2pOverlay .sheet-item:hover, #p2pOverlay .sheet-item:active{background: rgba(255,255,255,0.04);}
+#p2pOverlay .sheet-icon-box{width: 34px; height: 34px;
+    border-radius: 11px;
+    background: rgba(167, 139, 250, 0.08);
+    border: 1px solid rgba(167, 139, 250, 0.15);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;}
+#p2pOverlay .sheet-icon-box svg{width: 15px; height: 15px; stroke: #a78bfa; fill: none; stroke-width: 2;}
+#p2pOverlay .sheet-icon-box.danger-box{background: rgba(248,113,113,0.08); border-color: rgba(248,113,113,0.2);}
+#p2pOverlay .sheet-icon-box.danger-box svg{stroke: #f87171;}
+#p2pOverlay .sheet-item-text{flex: 1; display: flex; flex-direction: column; gap: 1px;}
+#p2pOverlay .sheet-item-text span{font-family: 'Quicksand', sans-serif;
+    font-size: 12.5px; font-weight: 700; color: #f1f1f1;}
+#p2pOverlay .sheet-item-text p{font-family: 'Quicksand', sans-serif;
+    font-size: 9.5px; font-weight: 500; color: rgba(255,255,255,0.35); margin: 0;}
+#p2pOverlay .sheet-item.danger .sheet-item-text span{color: #f87171;}
+#p2pOverlay .sheet-item .chevron{width: 14px; height: 14px; stroke: rgba(255,255,255,0.2); fill: none; stroke-width: 2; flex-shrink: 0;}
+#p2pOverlay .sheet-divider{height: 1px; background: rgba(255,255,255,0.05); margin: 2px 4px;}
+#p2pOverlay .sheet-item span{font-family: 'Quicksand', sans-serif;
+    font-size: 12.5px;
+    color: #eee;
+    font-weight: 700;}
+#p2pOverlay .sheet-item.danger span{color: #f87171;}
+#p2pOverlay{padding-bottom: 140px;}
+#p2pOverlay{--bg: #020617;}
+#p2pOverlay #profile-sheet-overlay{position: fixed; inset: 0;
+    background: rgba(0,0,0,0.65);
+    backdrop-filter: blur(6px);
+    z-index: 69999;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.35s ease;}
+#p2pOverlay #profile-sheet-overlay.active{opacity: 1; pointer-events: auto;}
+#p2pOverlay #session-banner{position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 80000;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 16px calc(12px + env(safe-area-inset-top)) 16px;
+    background: rgba(5, 10, 21, 0.92);
+    backdrop-filter: blur(14px) saturate(180%);
+    -webkit-backdrop-filter: blur(14px) saturate(180%);
+    border-bottom: 1px solid rgba(248,113,113,0.25);
+    font-family: 'Quicksand', sans-serif;}
+#p2pOverlay #session-banner p{margin: 0;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #fecaca;
+    flex: 1;}
+#p2pOverlay #session-banner button{font-family: 'Quicksand', sans-serif;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #020617;
+    background: linear-gradient(90deg,var(--vonk-a),var(--vonk-b));
+    border: none;
+    border-radius: 999px;
+    padding: 7px 14px;
+    white-space: nowrap;}
+#p2pOverlay #dep-overlay{position:fixed; inset:0; background:rgba(0,0,0,0.65); backdrop-filter:blur(6px); z-index:99990; opacity:0; pointer-events:none; transition:opacity .3s ease;}
+#p2pOverlay #dep-overlay.active{opacity:1; pointer-events:auto;}
+#p2pOverlay #dep-sheet{position:fixed; left:0; right:0; bottom:0; max-width:480px; margin:0 auto; max-height:88vh; overflow-y:auto; z-index:99991; background:#0d0f14; border-top:1px solid rgba(167,139,250,0.3); border-radius:24px 24px 0 0; padding:18px 20px 28px; transform:translateY(100%); transition:transform .35s cubic-bezier(.16,1,.3,1);}
+#p2pOverlay #dep-sheet.active{transform:translateY(0);}
+#p2pOverlay .dep-handle{width:40px; height:4px; border-radius:4px; background:rgba(255,255,255,0.15); margin:0 auto 16px;}
+#p2pOverlay .dep-tabs{display:flex; gap:8px; margin:16px 0 14px;}
+#p2pOverlay .dep-tab{flex:1; text-align:center; padding:11px; border-radius:12px; font-size:12px; font-weight:700; color:rgba(255,255,255,0.5); background:rgba(255,255,255,0.03); border:1px solid var(--line); cursor:pointer;}
+#p2pOverlay .dep-tab.active{color:#0d0f14; background:linear-gradient(90deg,var(--vonk-a),var(--vonk-b)); border-color:transparent;}
+#p2pOverlay .dep-label{display:block; font-size:11px; font-weight:600; color:rgba(255,255,255,0.45); margin:12px 0 6px;}
+#p2pOverlay .dep-input{width:100%; background:#020617; border:1px solid rgba(148,163,184,0.15); border-radius:12px; padding:12px 14px; font-size:13px; color:#fff; outline:none; font-family:inherit;}
+#p2pOverlay .dep-input:focus{border-color:var(--vonk-a);}
+#p2pOverlay .dep-box{background:rgba(255,255,255,0.03); border:1px solid var(--line); border-radius:12px; padding:12px 14px; display:flex; justify-content:space-between; align-items:center; gap:10px; font-size:12px; word-break:break-all;}
+#p2pOverlay .dep-copy{flex-shrink:0; font-size:10px; font-weight:700; color:var(--vonk-a); background:none; border:1px solid rgba(167,139,250,0.35); border-radius:8px; padding:5px 10px; cursor:pointer;}
+#p2pOverlay .dep-note{font-size:10.5px; color:rgba(255,255,255,0.4); line-height:1.5; margin-top:8px;}
+#p2pOverlay .a-overlay{position:fixed; inset:0; background:rgba(0,0,0,0.65); backdrop-filter:blur(6px); opacity:0; pointer-events:none; transition:opacity .3s ease;}
+#p2pOverlay .a-overlay.active{opacity:1; pointer-events:auto;}
+#p2pOverlay #a-overlay-1{z-index:99990;}
+#p2pOverlay #a-overlay-2{z-index:99992;}
+#p2pOverlay .a-sheet{position:fixed; left:0; right:0; bottom:0; max-width:480px; margin:0 auto; max-height:88vh; overflow-y:auto; background:#0d0f14; border-top:1px solid rgba(167,139,250,0.3); border-radius:24px 24px 0 0; padding:18px 20px 28px; transform:translateY(100%); transition:transform .35s cubic-bezier(.16,1,.3,1);}
+#p2pOverlay .a-sheet.active{transform:translateY(0);}
+#p2pOverlay #a-sheet-1{z-index:99991;}
+#p2pOverlay #a-sheet-2{z-index:99993;}
+#p2pOverlay .a-chip{text-align:center; padding:9px 14px; border-radius:12px; font-size:12px; font-weight:700; color:rgba(255,255,255,0.5); background:rgba(255,255,255,0.03); border:1px solid var(--line); cursor:pointer; white-space:nowrap;}
+#p2pOverlay .a-chip.active{color:#0d0f14; background:linear-gradient(90deg,var(--vonk-a),var(--vonk-b)); border-color:transparent;}
+#p2pOverlay .a-chips{display:flex; flex-wrap:wrap; gap:8px;}
+#p2pOverlay .a-sw{width:42px; height:24px; border-radius:999px; background:rgba(255,255,255,0.12); position:relative; cursor:pointer; flex-shrink:0; transition:background .2s ease;}
+#p2pOverlay .a-sw::after{content:''; position:absolute; top:3px; left:3px; width:18px; height:18px; border-radius:50%; background:#fff; transition:transform .2s ease;}
+#p2pOverlay .a-sw.on{background:linear-gradient(90deg,var(--vonk-a),var(--vonk-b));}
+#p2pOverlay .a-sw.on::after{transform:translateX(18px); background:#0d0f14;}
+#p2pOverlay .a-btn{width:100%; font-weight:700; padding:14px 0; border-radius:12px; font-size:12px; text-transform:uppercase; letter-spacing:.05em; cursor:pointer; border:1px solid var(--line); background:rgba(255,255,255,0.03); color:#fff; white-space:nowrap;}
+#p2pOverlay .a-btn.grad{background:linear-gradient(90deg,var(--vonk-a),var(--vonk-b)); color:#020617; border-color:transparent;}
+#p2pOverlay .a-btn.warn{color:#facc15; border-color:rgba(250,204,21,0.35); background:rgba(250,204,21,0.06);}
+#p2pOverlay .a-btn.danger{color:#f87171; border-color:rgba(248,113,113,0.35); background:rgba(248,113,113,0.06);}
+#p2pOverlay .a-btn[disabled]{opacity:.45; pointer-events:none;}
+#p2pOverlay .a-row{display:flex; justify-content:space-between; align-items:center; gap:12px; padding:10px 0; border-top:1px solid rgba(255,255,255,0.06); font-size:12px;}
+#p2pOverlay .a-row.first{border-top:none;}
+#p2pOverlay .a-row .k{color:rgba(255,255,255,0.45);}
+#p2pOverlay .a-row .v{font-weight:700; text-align:right;}
+#p2pOverlay .a-group{font-size:11px; font-weight:700; color:rgba(255,255,255,0.45); text-transform:uppercase; letter-spacing:.08em; margin:14px 0 0;}
+#p2pOverlay .a-thumb{width:56px; height:56px; border-radius:12px; object-fit:cover; border:1px solid var(--line); background:rgba(255,255,255,0.04);}
+#p2pOverlay{position:fixed;inset:0;z-index:1400;display:none;overflow-y:auto;overflow-x:hidden;padding-bottom:130px;}
+#p2pOverlay.active{display:block;}
+#p2pOverlay .p2p-close{position:fixed;top:20px;right:20px;z-index:60001;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,0.05);border:1px solid rgba(167,139,250,0.35);color:#a78bfa;font-size:18px;display:flex;align-items:center;justify-content:center;cursor:pointer;}
+
+    </style>
+</head>
+<body class="p-4 md:p-8">
+
+    <div class="menu-dots" onclick="toggleSidebar()">
+        <span></span><span></span><span></span>
+    </div>
+    <div class="overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+    <aside class="synergy-sidebar" id="mainSidebar">
+        <a href="content-command.html" class="nav-link active">
+    <span class="nav-icon">📈</span>
+        </a>
+        <a href="revenue.html" class="nav-link" title="Revenue Ledger">
+    <span class="nav-icon">💰</span>
+</a>
+        <a href="#" class="nav-link" title="P2P Admin" onclick="event.preventDefault(); openP2POverlay();"><span class="nav-icon">🔁</span></a>
+        <a href="upload.html" class="nav-link" title="Video Management">
+    <span class="nav-icon">☁️</span>
+</a>
+
+<a href="withdrawals.html" class="nav-link"><span class="nav-icon">🎥</span></a>
+<a href="comm-center.html" class="nav-link"><span class="nav-icon">📡</span></a>
+<a href="support.html" class="nav-link"><span class="nav-icon">💬</span></a>
+<a href="#" class="nav-link" title="Leaders Command" onclick="event.preventDefault(); openLeadersOverlay();"><span class="nav-icon">👑</span></a>
+<a href="signout.html" class="nav-link logout-link"><span class="nav-icon">🔑</span></a>
+        
+            </aside>
+
+    <!-- ═══ LEADERS COMMAND OVERLAY ═══ -->
+    <div class="leaders-overlay" id="leadersOverlay">
+        <div class="leaders-close-btn" onclick="closeLeadersOverlay()">✕</div>
+
+        <div class="max-w-6xl mx-auto p-4 md:p-8">
+            <div class="mb-8 text-center">
+                <h1 class="orbitron text-2xl font-bold" style="color:#ffac00; text-shadow:0 0 10px #ffac00;">Leaders Command</h1>
+                <p class="text-[10px] text-amber-400/70 tracking-[6px] uppercase">Leadership Roster Management</p>
+            </div>
+
+            <!-- Stats -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-8">
+                <div class="leader-stat-card">
+                    <p class="text-[8px] font-bold text-gray-500 uppercase">Total Leaders</p>
+                    <p id="leader-total" class="text-lg font-bold text-white">0</p>
+                </div>
+                <div class="leader-stat-card" style="border-bottom-color:#22c55e;">
+                    <p class="text-[8px] font-bold text-gray-500 uppercase">Active</p>
+                    <p id="leader-active-count" class="text-lg font-bold text-green-400">0</p>
+                </div>
+                <div class="leader-stat-card" style="border-bottom-color:#ffac00;">
+                    <p class="text-[8px] font-bold text-gray-500 uppercase">Suspended</p>
+                    <p id="leader-suspended-count" class="text-lg font-bold text-amber-400">0</p>
+                </div>
+                <div class="leader-stat-card" style="border-bottom-color:#ff0055;">
+                    <p class="text-[8px] font-bold text-gray-500 uppercase">Banned</p>
+                    <p id="leader-banned-count" class="text-lg font-bold" style="color:#ff0055;">0</p>
+                </div>
+            </div>
+
+            <!-- Add Leader -->
+            <div class="glass-panel p-1 rounded-xl mb-4 flex items-center px-4 gap-3">
+                <span class="text-amber-400 mr-1 text-sm font-bold">ADD:</span>
+                <input type="text" id="leader-add-input" placeholder="Username (exact, kamar yadda yake a Firestore)..."
+                       class="w-full bg-transparent p-3 outline-none text-sm text-white placeholder-gray-600 font-medium">
+                <button onclick="addLeader()" class="btn-update" style="color:#ffac00; border-color:rgba(255,172,0,0.3); background:rgba(255,172,0,0.05);">Add Leader</button>
+            </div>
+
+            <!-- Bulk Add -->
+            <div class="glass-panel p-4 rounded-xl mb-4">
+                <p class="text-[10px] font-bold text-amber-400 uppercase mb-2">Bulk Add (ka manna suna daya a kowane layi)</p>
+                <textarea id="leader-bulk-input" rows="4" placeholder="username1&#10;username2&#10;username3..."
+                    class="w-full bg-black/40 border border-white/10 p-3 text-xs rounded-lg outline-none text-white placeholder-gray-600 font-medium resize-y"></textarea>
+                <div class="flex items-center gap-3 mt-3">
+                    <button onclick="bulkAddLeaders()" class="btn-update" style="color:#ffac00; border-color:rgba(255,172,0,0.3); background:rgba(255,172,0,0.05);">Add All</button>
+                    <span id="bulk-add-status" class="text-[10px] text-gray-500"></span>
+                </div>
+            </div>
+
+            <!-- Search + Filter -->
+            <div class="glass-panel p-1 rounded-xl mb-4 flex items-center px-4">
+                <span class="text-amber-400 mr-3 text-sm font-bold">SCAN:</span>
+                <input type="text" id="leader-search" oninput="renderLeaders()" placeholder="Search leader by username or name..."
+                       class="w-full bg-transparent p-3 outline-none text-sm text-white placeholder-gray-600 font-medium">
+            </div>
+            <div class="flex gap-2 mb-6 flex-wrap">
+                <button class="leader-filter-btn active" data-filter="all" onclick="setLeaderFilter('all')">All</button>
+                <button class="leader-filter-btn" data-filter="active" onclick="setLeaderFilter('active')">Active</button>
+                <button class="leader-filter-btn" data-filter="suspended" onclick="setLeaderFilter('suspended')">Suspended</button>
+                <button class="leader-filter-btn" data-filter="banned" onclick="setLeaderFilter('banned')">Banned</button>
+            </div>
+
+            <!-- Leaders List -->
+            <div class="glass-panel rounded-2xl border-t border-amber-500/20 overflow-hidden">
+                <table class="w-full text-left">
+                    <thead class="bg-amber-500/5 sticky top-0 backdrop-blur-md">
+                        <tr class="text-[10px] font-bold text-gray-400 uppercase tracking-wider">
+                            <th class="w-[35%] pl-6 py-4">Username</th>
+                            <th class="w-[20%] text-center">Status</th>
+                            <th class="w-[45%] pr-6 text-right">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="leaders-table-body" class="divide-y divide-white/5">
+                        <tr><td colspan="3" class="text-center py-10 orbitron text-[10px] text-amber-400 animate-pulse">Loading leaders...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══ P2P ADMIN OVERLAY ═══ -->
+    <div id="p2pOverlay" class="pb-10">
+        <div class="p2p-close" onclick="closeP2POverlay()">✕</div>
+  <!-- ===== Page heading: the name of the page that is open ===== -->
+  <header class="flex items-center justify-center px-5 pt-5 pb-3">
+    <p id="page-title" class="brand-font text-xl font-bold tracking-tight text-white">P2P Admin</p>
+  </header>
+
+  <main class="px-4 space-y-4">
+
+    <div id="err-banner" class="card p-3.5 text-xs" style="display:none; color:#f87171;"></div>
+
+    <!-- ================= OVERVIEW ================= -->
+    <div id="view-overview" class="view space-y-5">
+
+      <section class="card spark-edge p-5 relative">
+        <div class="flex items-center gap-2">
+          <svg class="bolt-pulse" width="18" height="18" viewBox="0 0 24 24" fill="url(#boltgrad)"><defs><linearGradient id="boltgrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f472b6"/><stop offset="100%" stop-color="#a78bfa"/></linearGradient></defs><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8z"/></svg>
+          <span class="text-white/70 text-sm tracking-wide">P2P Volume · 24h</span>
+        </div>
+        <div class="mt-3 flex items-end gap-2">
+          <span id="ov-volume" class="text-4xl font-bold tracking-tight">$0.00</span>
+          <span class="text-sm text-white/50 mb-1">USD</span>
+        </div>
+        <div id="ov-volume-sub" class="text-sm text-violet-300/80 mt-1">0 completed orders</div>
+        <div class="h-px bg-white/10 my-4"></div>
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-xs text-white/50 tracking-wide">Open disputes</p>
+            <p class="text-lg font-medium mt-0.5"><span id="ov-disputes-hero">0</span> <span class="text-white/40 text-xs">cases</span></p>
+          </div>
+          <button data-act="createTrader" class="pressable text-xs font-medium px-4 py-2.5 rounded-xl" style="background:linear-gradient(90deg,var(--vonk-a),var(--vonk-b)); color:#020617;">Create trader</button>
+        </div>
+      </section>
+
+      <section>
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-sm font-semibold tracking-wide text-white/80">Overview</h2>
+          <span class="text-xs text-white/40">Live</span>
+        </div>
+        <div class="grid grid-cols-3 gap-3">
+          <div class="card p-3.5 pressable" data-act="goView" data-v="traders" data-tab="active">
+            <div class="w-9 h-9 rounded-full flex items-center justify-center mb-3" style="background:rgba(52,211,153,0.15)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div>
+            <p class="text-[11px] text-white/50 leading-tight">Active traders</p>
+            <p class="text-base font-bold mt-1" id="ov-active">0</p>
+          </div>
+          <div class="card p-3.5 pressable" data-act="goView" data-v="traders" data-tab="suspended">
+            <div class="w-9 h-9 rounded-full flex items-center justify-center mb-3" style="background:rgba(250,204,21,0.15)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#facc15" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M10 9v6M14 9v6"/></svg></div>
+            <p class="text-[11px] text-white/50 leading-tight">Suspended</p>
+            <p class="text-base font-bold mt-1" id="ov-suspended">0</p>
+          </div>
+          <div class="card p-3.5 pressable" data-act="goView" data-v="traders" data-tab="locked">
+            <div class="w-9 h-9 rounded-full flex items-center justify-center mb-3" style="background:rgba(248,113,113,0.15)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#f87171" stroke-width="2"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
+            <p class="text-[11px] text-white/50 leading-tight">Locked</p>
+            <p class="text-base font-bold mt-1" id="ov-locked">0</p>
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-3 mt-3">
+          <div class="card p-3.5 pressable" data-act="goView" data-v="orders" data-tab="active">
+            <div class="w-9 h-9 rounded-full flex items-center justify-center mb-3" style="background:rgba(34,211,238,0.15)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#22d3ee" stroke-width="2"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg></div>
+            <p class="text-[11px] text-white/50 leading-tight">Open orders</p>
+            <p class="text-base font-bold mt-1" id="ov-open">0</p>
+          </div>
+          <div class="card p-3.5 pressable" data-act="goView" data-v="orders" data-tab="disputed">
+            <div class="w-9 h-9 rounded-full flex items-center justify-center mb-3" style="background:rgba(248,113,113,0.15)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#f87171" stroke-width="2"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg></div>
+            <p class="text-[11px] text-white/50 leading-tight">Open disputes</p>
+            <p class="text-base font-bold mt-1" id="ov-disputes">0</p>
+          </div>
+          <div class="card p-3.5 pressable" data-act="goView" data-v="reports" data-tab="pending">
+            <div class="w-9 h-9 rounded-full flex items-center justify-center mb-3" style="background:rgba(250,204,21,0.15)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#facc15" stroke-width="2"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><path d="M4 22v-7"/></svg></div>
+            <p class="text-[11px] text-white/50 leading-tight">Reports pending</p>
+            <p class="text-base font-bold mt-1" id="ov-reports">0</p>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-sm font-semibold tracking-wide text-white/80">Needs attention</h2>
+        </div>
+        <div class="space-y-2.5" id="attention-list"></div>
+      </section>
+    </div>
+
+    <!-- ================= TRADERS ================= -->
+    <div id="view-traders" class="view space-y-3" style="display:none">
+      <input id="trader-search" class="dep-input" placeholder="Search traders" autocomplete="off">
+      <div class="dep-tabs" id="tabs-traders" style="margin:0;">
+        <div class="dep-tab active" data-act="tab" data-g="traders" data-t="all">All</div>
+        <div class="dep-tab" data-act="tab" data-g="traders" data-t="active">Active</div>
+        <div class="dep-tab" data-act="tab" data-g="traders" data-t="suspended">Suspended</div>
+        <div class="dep-tab" data-act="tab" data-g="traders" data-t="locked">Locked</div>
+      </div>
+      <div class="space-y-2.5" id="trader-list"></div>
+      <button data-act="createTrader" class="pressable w-full font-bold py-3.5 rounded-xl text-xs uppercase tracking-wider" style="background:linear-gradient(90deg,var(--vonk-a),var(--vonk-b)); color:#020617;">Create trader</button>
+    </div>
+
+    <!-- ================= REPORTS ================= -->
+    <div id="view-reports" class="view space-y-3" style="display:none">
+      <div class="dep-tabs" id="tabs-reports" style="margin:0;">
+        <div class="dep-tab active" data-act="tab" data-g="reports" data-t="pending">Pending</div>
+        <div class="dep-tab" data-act="tab" data-g="reports" data-t="reviewing">Reviewing</div>
+        <div class="dep-tab" data-act="tab" data-g="reports" data-t="resolved">Resolved</div>
+      </div>
+      <div class="space-y-2.5" id="report-list"></div>
+    </div>
+
+    <!-- ================= ORDERS ================= -->
+    <div id="view-orders" class="view space-y-3" style="display:none">
+      <div class="dep-tabs" id="tabs-orders" style="margin:0;">
+        <div class="dep-tab active" data-act="tab" data-g="orders" data-t="all">All</div>
+        <div class="dep-tab" data-act="tab" data-g="orders" data-t="active">Active</div>
+        <div class="dep-tab" data-act="tab" data-g="orders" data-t="disputed">Disputed</div>
+        <div class="dep-tab" data-act="tab" data-g="orders" data-t="completed">Done</div>
+      </div>
+      <div class="space-y-2.5" id="order-list"></div>
+    </div>
+
+    <!-- ================= RULES ================= -->
+    <div id="view-rules" class="view space-y-3" style="display:none">
+      <section class="card spark-edge p-5 pt-2" id="rules-body"></section>
+      <button data-act="saveRules" class="pressable w-full font-bold py-3.5 rounded-xl text-xs uppercase tracking-wider" style="background:linear-gradient(90deg,var(--vonk-a),var(--vonk-b)); color:#020617;">Save rules</button>
+    </div>
+
+  </main>
+
+  <!-- ===== Dock (same component as the wallet) ===== -->
+  <nav id="synergy-dock">
+    <div id="dock-trace"><div id="dock-pulse"></div></div>
+    <div id="dock-items">
+      <button class="dock-node active" data-index="0" data-act="dock" data-v="overview">
+        <div class="dock-icon-shell"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect></svg></div>
+        <span class="dock-label">Overview</span>
+      </button>
+      <button class="dock-node" data-index="1" data-act="dock" data-v="traders">
+        <div class="dock-icon-shell"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg></div>
+        <span class="dock-label">Traders</span>
+      </button>
+      <button class="dock-node" data-index="2" data-act="dock" data-v="reports">
+        <div class="dock-icon-shell"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"></path><path d="M4 22v-7"></path></svg></div>
+        <span class="dock-label">Reports</span>
+      </button>
+      <button class="dock-node" data-index="3" data-act="dock" data-v="orders">
+        <div class="dock-icon-shell"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"></path></svg></div>
+        <span class="dock-label">Orders</span>
+      </button>
+      <button class="dock-node" data-index="4" data-act="dock" data-v="rules">
+        <div class="dock-icon-shell"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"></path></svg></div>
+        <span class="dock-label">Rules</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ===== Sheets (same component as the wallet deposit sheet) ===== -->
+  <div id="a-overlay-1" class="a-overlay" data-act="closeSheet" data-n="1"></div>
+  <div id="a-sheet-1" class="a-sheet"></div>
+  <div id="a-overlay-2" class="a-overlay" data-act="closeSheet" data-n="2"></div>
+  <div id="a-sheet-2" class="a-sheet"></div>
+    </div>
+
+    <div class="max-w-7xl mx-auto">
+        <div class="mb-10 text-center">
+            <h1 class="orbitron text-2xl font-bold glow-text">Core Command</h1>
+            <p class="text-[10px] text-cyan-400 tracking-[6px] uppercase">Synergy Protocol Management</p>
+        </div>
+
+        <div class="grid grid-cols-2 md:grid-cols-5 gap-3 mb-10">
+            <div class="stat-card-slim text-center">
+                <p class="text-[8px] font-bold text-gray-500 uppercase">Total Members</p>
+                <p id="total-members" class="text-lg font-bold">0</p>
+            </div>
+            <div class="stat-card-slim text-center" style="border-bottom-color: #22c55e;">
+                <p class="text-[8px] font-bold text-gray-500 uppercase">Total Active</p>
+                <p id="total-active" class="text-lg font-bold text-green-400">0</p>
+            </div>
+            <div class="stat-card-slim text-center" style="border-bottom-color: #ef4444;">
+                <p class="text-[8px] font-bold text-gray-500 uppercase">Total Inactive</p>
+                <p id="total-inactive" class="text-lg font-bold text-red-400">0</p>
+            </div>
+            <div class="stat-card-slim text-center" style="border-bottom-color: #ffac00;">
+                <p class="text-[8px] font-bold text-gray-500 uppercase">Total Balance</p>
+                <p id="total-balance" class="text-lg font-bold text-orange-400">₦0</p>
+            </div>
+            <div class="stat-card-slim text-center" style="border-bottom-color: #a855f7;">
+                <p class="text-[8px] font-bold text-gray-500 uppercase">Total Payout</p>
+                <p id="total-payout" class="text-lg font-bold text-purple-400">₦0</p>
+            </div>
+        </div>
+
+        <div class="glass-panel p-1 rounded-xl mb-6 flex items-center px-4">
+            <span class="text-cyan-400 mr-3 text-sm font-bold">SCAN:</span>
+            <input type="text" id="admin-search" oninput="searchNetwork()" placeholder="Search node database..." 
+                   class="w-full bg-transparent p-3 outline-none text-sm text-white placeholder-gray-600 font-medium">
+        </div>
+
+        <div class="glass-panel rounded-2xl border-t border-cyan-500/20 overflow-hidden">
+            <table class="w-full text-left">
+                <thead class="bg-cyan-500/5 sticky top-0 backdrop-blur-md">
+                    <tr class="text-[10px] font-bold text-gray-400 uppercase tracking-wider">
+                        <th class="w-[30%] pl-6">Username</th>
+                        <th class="w-[20%] text-center">Status</th>
+                        <th class="w-[25%] text-center">Verify</th>
+                        <th class="w-[25%] pr-6 text-right">Balance</th>
+                    </tr>
+                </thead>
+                <tbody id="user-table-body" class="divide-y divide-white/5">
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+
+        if (sessionStorage.getItem('admin_auth') !== 'true' || !sessionStorage.getItem('admin_key')) {
+    window.location.replace('admin-login.html');
+        }
+        
+                // 1. FIREBASE SETUP
+    const firebaseConfig = {
+      apiKey: "AIzaSyDLTwLq8Le9vYAwRkRcqXPGxFnEqW1yE2E",
+      authDomain: "synergy-protocol.firebaseapp.com",
+      projectId: "synergy-protocol",
+      storageBucket: "synergy-protocol.firebasestorage.app",
+      messagingSenderId: "179647543031",
+      appId: "1:179647543031:web:388da8a36e1bbbb55d85f2"
+    };
+
+    // Initialize Firebase
+    if (!firebase.apps.length) {
+        firebase.initializeApp(firebaseConfig);
+    }
+    const db = firebase.firestore();
+
+    // Sabon backend (Render) - dukkan ayyukan admin (fetch/verify/balance/
+    // leaders) yanzu suna wucewa ta nan. ADMIN_KEY din yanzu YA FITO daga
+    // sessionStorage (wanda admin-login.html ya sanya bayan tabbatar da
+    // password a SERVER) - babu wani sirri a bayyane a wannan file kuma.
+    const SYNERGY_SERVER_URL = "https://synergy-backend-1-eh93.onrender.com";
+    const ADMIN_KEY = sessionStorage.getItem('admin_key');
+
+    async function adminFetch(path, options = {}) {
+        const res = await fetch(SYNERGY_SERVER_URL + path, {
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                'x-admin-key': ADMIN_KEY,
+                ...(options.headers || {})
+            }
+        });
+        return res.json();
+    }
+
+    function toggleSidebar() {
+        document.getElementById('mainSidebar').classList.toggle('show');
+        document.getElementById('sidebarOverlay').classList.toggle('active');
+    }
+
+    // 2. FETCH REAL USERS FROM DATABASE (ta server, domin admin panel
+    //    baya login ta Firebase Auth kuma rules baya barin "list" kai tsaye)
+    async function fetchUsers() {
+        const body = document.getElementById('user-table-body');
+        body.innerHTML = `<tr><td colspan="4" class="text-center py-10 orbitron text-[10px] text-cyan-400 animate-pulse">Scanning Network Database...</td></tr>`;
+
+        try {
+            const result = await adminFetch('/api/admin/users');
+            if (!result.success) throw new Error(result.message || "Unknown error");
+
+            window.allUsers = result.users;
+            render(result.users);
+
+        } catch (error) {
+            console.error("Error:", error);
+            body.innerHTML = `<tr><td colspan="4" class="text-center py-10 text-red-500 font-bold uppercase">Protocol Link Severed: Check Rules</td></tr>`;
+        }
+    }
+
+    function toggleRow(id) {
+        const el = document.getElementById(`details-${id.replace(/\s+/g, '-')}`);
+        const isActive = el.classList.contains('active');
+        document.querySelectorAll('.details-row').forEach(row => row.classList.remove('active'));
+        if (!isActive) el.classList.add('active');
+    }
+
+    function render(data) {
+        const body = document.getElementById('user-table-body');
+        body.innerHTML = data.map(u => `
+            <tr onclick="toggleRow('${u.id}')">
+                <td class="pl-6 py-5">
+                    <div class="text-cyan-400 font-bold text-sm tracking-wide capitalize">${u.id}</div>
+                </td>
+                <td class="text-center py-5">
+                    <span class="text-[9px] px-2 py-0.5 rounded-full ${u.status === 'active' ? 'bg-green-500/10 text-green-400 border-green-500/20' : 'bg-red-500/10 text-red-400 border-red-500/20'} border font-bold uppercase">${u.status}</span>
+                </td>
+                <td class="text-center py-5">
+                    <span class="v-badge ${u.verified ? 'bg-cyan-500/10 text-cyan-400 border border-cyan-400/20' : 'bg-red-500/10 text-red-500 border border-red-500/20'}">
+                        ${u.verified ? 'VERIFIED' : 'UNVERIFIED'}
+                    </span>
+                </td>
+                <td class="pr-6 text-right py-5 font-bold text-white text-sm">
+    ${u.videoBalance.toLocaleString()} pts
+</td>
+            </tr>
+            <tr id="details-${u.id.replace(/\s+/g, '-')}" class="details-row bg-white/[0.03]">
+                <td colspan="4" class="p-8 border-l-4 border-cyan-400">
+                    <div class="flex flex-col gap-8">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 text-sm">
+                            <div><span class="text-gray-500 text-[10px] font-bold uppercase tracking-widest">Full Name</span><br><span class="text-white">${u.fullName}</span></div>
+                            <div><span class="text-gray-500 text-[10px] font-bold uppercase tracking-widest">Phone</span><br><span class="text-white">${u.phone}</span></div>
+                            <div><span class="text-gray-500 text-[10px] font-bold uppercase tracking-widest">Email</span><br><span class="text-white">${u.email}</span></div>
+                            <div><span class="text-gray-500 text-[10px] font-bold uppercase tracking-widest">Location</span><br><span class="text-white">${u.state}</span></div>
+                        </div>
+                        <div class="space-y-6 pt-6 border-t border-white/5">
+                            <div class="flex items-center gap-3">
+                                <input type="number" id="input-${u.id.replace(/\s+/g, '-')}" placeholder="New Balance ₦" 
+                                       class="bg-black/40 border border-white/10 p-2 text-xs rounded-lg outline-none text-white w-40 focus:border-cyan-400">
+                                <button onclick="event.stopPropagation(); updateBalance('${u.id}')" class="btn-update">Update Balance</button>
+                                       </div>
+                            <div class="flex flex-row gap-3 w-full max-w-2xl">
+                                <button onclick="event.stopPropagation();" class="btn-action btn-suspend">Suspend</button>
+                                <button onclick="event.stopPropagation();" class="btn-action btn-ban">Ban Node</button>
+                                <button onclick="event.stopPropagation();" class="btn-action btn-delete">Terminate</button>
+                        
+         </div>
+
+<div class="flex flex-row gap-3 w-full max-w-2xl mt-3">
+    <button onclick="event.stopPropagation(); viewScreenshots('${u.id}')" 
+            class="flex-1 py-3 border border-cyan-400/30 text-cyan-400 bg-cyan-400/5 rounded-lg text-[10px] font-bold uppercase hover:bg-cyan-400 hover:text-black transition-all">
+        View Screenshots
+    </button>
+    <button onclick="event.stopPropagation(); approveAndCleanup('${u.id}')" 
+            class="flex-1 py-3 border border-green-500/30 text-green-400 bg-green-500/5 rounded-lg text-[10px] font-bold uppercase hover:bg-green-500 hover:text-black transition-all">
+        Approve & Delete
+    </button>
+</div>
+
+<div id="gallery-${u.id.replace(/\s+/g, '-')}" class="hidden mt-4 p-4 border border-white/5 rounded-xl bg-black/40 flex gap-3 overflow-x-auto">
+    <p class="text-[10px] text-gray-500 italic">Scanning node evidence...</p>
+</div>
+
+                            
+                            </div>
+                        </div>
+                    </div>
+                </td>
+            </tr>
+        `).join('');
+        
+        document.getElementById('total-members').innerText = data.length;
+        document.getElementById('total-active').innerText = data.filter(u => u.status === 'active').length;
+        document.getElementById('total-inactive').innerText = data.filter(u => u.status === 'inactive').length;
+        document.getElementById('total-balance').innerText = `${data.reduce((s, u) => s + u.videoBalance, 0).toLocaleString()} pts`;
+        document.getElementById('total-payout').innerText = `${data.reduce((s, u) => s + (u.payout || 0), 0).toLocaleString()} pts`;
+    }
+
+    function searchNetwork() {
+        const q = document.getElementById('admin-search').value.toLowerCase();
+        const f = window.allUsers.filter(u => u.id.toLowerCase().includes(q) || u.fullName.toLowerCase().includes(q));
+        render(f);
+    }
+
+    // Initialize Database Scan
+    fetchUsers();
+            
+
+       async function viewScreenshots(username) {
+    const safeId = username.replace(/\s+/g, '-');
+    const gallery = document.getElementById(`gallery-${safeId}`);
+    gallery.classList.toggle('hidden');
+    
+    if (!gallery.classList.contains('hidden')) {
+        gallery.innerHTML = '<p class="text-[10px] text-cyan-400 animate-pulse">Searching Cloudinary links...</p>';
+        
+        try {
+            const result = await adminFetch(`/api/admin/users/${encodeURIComponent(username)}/screenshots`);
+            if (!result.success) throw new Error(result.message || "Unknown error");
+
+            if (result.screenshots.length === 0) {
+                gallery.innerHTML = '<p class="text-[10px] text-gray-600 text-center py-2">No evidence found. <br><span class="text-[8px]">Check if "username" field exists in Firebase.</span></p>';
+                return;
+            }
+
+            gallery.innerHTML = "";
+            result.screenshots.forEach(s => {
+                gallery.innerHTML += `
+                    <div class="flex flex-col items-center gap-1">
+                        <span class="text-[8px] text-gray-500">${s.platform}</span>
+                        <img src="${s.imageUrl}" class="h-32 w-24 object-cover rounded-lg border border-cyan-400/20 hover:border-cyan-400 cursor-pointer transition-all" 
+                             onclick="window.open('${s.imageUrl}')">
+                    </div>`;
+            });
+        } catch (e) {
+            gallery.innerHTML = `<p class="text-[10px] text-red-500">Error: ${e.message}</p>`;
+        }
+    }
+       }
+        
+        
+
+async function approveAndCleanup(username) {
+    if (!confirm(`Confirm approval for ${username}?`)) return;
+
+    try {
+        const result = await adminFetch(`/api/admin/users/${encodeURIComponent(username)}/verify`, { method: 'POST' });
+        if (!result.success) throw new Error(result.message || "Unknown error");
+
+        alert("Success: User Approved! Dashboard will open for them now.");
+        fetchUsers();
+    } catch (e) {
+        alert("Error: " + e.message);
+    }
+    }
+        
+      async function updateBalance(username) {
+    const safeId = username.replace(/\s+/g, '-');
+    const inputEl = document.getElementById(`input-${safeId}`);
+    const newBalance = parseInt(inputEl.value);
+
+    if (isNaN(newBalance) || newBalance < 0) {
+        alert("Please enter a valid number");
+        return;
+    }
+
+    if (!confirm(`Set ${username} balance to ${newBalance} pts?`)) return;
+
+    try {
+        const result = await adminFetch(`/api/admin/users/${encodeURIComponent(username)}/balance`, {
+            method: 'POST',
+            body: JSON.stringify({ newBalance })
+        });
+        if (!result.success) throw new Error(result.message || "Unknown error");
+
+        alert(`✓ Balance updated to ${newBalance} pts`);
+        inputEl.value = "";
+        fetchUsers(); // Refresh table
+    } catch(e) {
+        alert("Error: " + e.message);
+    }
+      }
+
+    // ============================================================
+    // LEADERS COMMAND OVERLAY
+    // ============================================================
+    let leadersData = [];
+    let leaderFilter = 'all';
+
+    function openLeadersOverlay() {
+        document.getElementById('leadersOverlay').classList.add('active');
+        document.getElementById('mainSidebar').classList.remove('show');
+        document.getElementById('sidebarOverlay').classList.remove('active');
+        fetchLeaders();
+    }
+
+    function closeLeadersOverlay() {
+        document.getElementById('leadersOverlay').classList.remove('active');
+    }
+
+    function setLeaderFilter(f) {
+        leaderFilter = f;
+        document.querySelectorAll('.leader-filter-btn').forEach(btn => {
+            btn.classList.toggle('active', btn.dataset.filter === f);
+        });
+        renderLeaders();
+    }
+
+    async function fetchLeaders() {
+        const body = document.getElementById('leaders-table-body');
+        body.innerHTML = `<tr><td colspan="3" class="text-center py-10 orbitron text-[10px] text-amber-400 animate-pulse">Loading leaders...</td></tr>`;
+
+        try {
+            const result = await adminFetch('/api/admin/leaders');
+            if (!result.success) throw new Error(result.message || "Unknown error");
+
+            leadersData = result.leaders;
+            document.getElementById('leader-total').innerText = result.counts.total;
+            document.getElementById('leader-active-count').innerText = result.counts.active;
+            document.getElementById('leader-suspended-count').innerText = result.counts.suspended;
+            document.getElementById('leader-banned-count').innerText = result.counts.banned;
+
+            renderLeaders();
+        } catch (e) {
+            body.innerHTML = `<tr><td colspan="3" class="text-center py-10 text-red-500 font-bold uppercase">Error: ${e.message}</td></tr>`;
+        }
+    }
+
+    function renderLeaders() {
+        const q = (document.getElementById('leader-search').value || '').toLowerCase();
+        const body = document.getElementById('leaders-table-body');
+
+        let filtered = leadersData;
+        if (leaderFilter !== 'all') {
+            filtered = filtered.filter(l => l.leaderStatus === leaderFilter);
+        }
+        if (q) {
+            filtered = filtered.filter(l =>
+                l.id.toLowerCase().includes(q) || (l.fullName || '').toLowerCase().includes(q)
+            );
+        }
+
+        if (filtered.length === 0) {
+            body.innerHTML = `<tr><td colspan="3" class="text-center py-10 text-gray-500 text-xs">No leaders found.</td></tr>`;
+            return;
+        }
+
+        body.innerHTML = filtered.map(l => {
+            let actions = '';
+            if (l.leaderStatus === 'active') {
+                actions = `
+                    <button class="leader-action-btn suspend" onclick="suspendLeader('${l.id}')">Suspend</button>
+                    <button class="leader-action-btn ban" onclick="banLeader('${l.id}')">Ban</button>
+                    <button class="leader-action-btn remove" onclick="removeLeader('${l.id}')">Remove</button>`;
+            } else if (l.leaderStatus === 'suspended') {
+                actions = `
+                    <button class="leader-action-btn reinstate" onclick="reinstateLeader('${l.id}')">Reinstate</button>
+                    <button class="leader-action-btn ban" onclick="banLeader('${l.id}')">Ban</button>
+                    <button class="leader-action-btn remove" onclick="removeLeader('${l.id}')">Remove</button>`;
+            } else if (l.leaderStatus === 'banned') {
+                actions = `
+                    <button class="leader-action-btn reinstate" onclick="reinstateLeader('${l.id}')">Reinstate</button>
+                    <button class="leader-action-btn remove" onclick="removeLeader('${l.id}')">Remove</button>`;
+            }
+
+            return `
+                <tr>
+                    <td class="pl-6 py-4">
+                        <div class="text-amber-400 font-bold text-sm tracking-wide capitalize">${l.id}</div>
+                        <div class="text-gray-500 text-[10px]">${l.fullName}</div>
+                    </td>
+                    <td class="text-center py-4">
+                        <span class="leader-badge ${l.leaderStatus}">${l.leaderStatus}</span>
+                    </td>
+                    <td class="pr-6 py-4">
+                        <div class="flex gap-2 justify-end flex-wrap">${actions}</div>
+                    </td>
+                </tr>`;
+        }).join('');
+    }
+
+    async function addLeader() {
+        const input = document.getElementById('leader-add-input');
+        const username = input.value.trim();
+        if (!username) { alert("Da fatan za a shigar da username."); return; }
+
+        try {
+            const result = await adminFetch(`/api/admin/leaders/${encodeURIComponent(username)}/add`, { method: 'POST' });
+            if (!result.success) throw new Error(result.message || "Unknown error");
+            input.value = '';
+            fetchLeaders();
+        } catch (e) {
+            alert("Error: " + e.message);
+        }
+    }
+
+    async function bulkAddLeaders() {
+        const textarea = document.getElementById('leader-bulk-input');
+        const statusEl = document.getElementById('bulk-add-status');
+        const usernames = textarea.value.split('\n').map(u => u.trim()).filter(Boolean);
+
+        if (usernames.length === 0) {
+            alert("Da fatan za a manna aƙalla suna guda.");
+            return;
+        }
+
+        statusEl.textContent = `Adding ${usernames.length} leaders...`;
+
+        try {
+            const result = await adminFetch('/api/admin/leaders/bulk-add', {
+                method: 'POST',
+                body: JSON.stringify({ usernames })
+            });
+            if (!result.success) throw new Error(result.message || "Unknown error");
+
+            let msg = `✓ ${result.added.length} added successfully.`;
+            if (result.notFound.length > 0) {
+                msg += ` ⚠ ${result.notFound.length} not found: ${result.notFound.join(', ')}`;
+            }
+            statusEl.textContent = msg;
+            textarea.value = '';
+            fetchLeaders();
+        } catch (e) {
+            statusEl.textContent = '';
+            alert("Error: " + e.message);
+        }
+    }
+
+    async function suspendLeader(username) {
+        if (!confirm(`Suspend ${username} daga leadership?`)) return;
+        try {
+            const result = await adminFetch(`/api/admin/leaders/${encodeURIComponent(username)}/suspend`, { method: 'POST' });
+            if (!result.success) throw new Error(result.message || "Unknown error");
+            fetchLeaders();
+        } catch (e) {
+            alert("Error: " + e.message);
+        }
+    }
+
+    async function reinstateLeader(username) {
+        if (!confirm(`Mayar da ${username} a matsayin active leader?`)) return;
+        try {
+            const result = await adminFetch(`/api/admin/leaders/${encodeURIComponent(username)}/reinstate`, { method: 'POST' });
+            if (!result.success) throw new Error(result.message || "Unknown error");
+            fetchLeaders();
+        } catch (e) {
+            alert("Error: " + e.message);
+        }
+    }
+
+    async function banLeader(username) {
+        if (!confirm(`Ban ${username} daga leadership? Wannan ya fi tsanani da suspend.`)) return;
+        try {
+            const result = await adminFetch(`/api/admin/leaders/${encodeURIComponent(username)}/ban`, { method: 'POST' });
+            if (!result.success) throw new Error(result.message || "Unknown error");
+            fetchLeaders();
+        } catch (e) {
+            alert("Error: " + e.message);
+        }
+    }
+
+    async function removeLeader(username) {
+        if (!confirm(`Cire ${username} gaba daya daga leaders list (zai koma member na yau da kullum)?`)) return;
+        try {
+            const result = await adminFetch(`/api/admin/leaders/${encodeURIComponent(username)}/remove`, { method: 'POST' });
+            if (!result.success) throw new Error(result.message || "Unknown error");
+            fetchLeaders();
+        } catch (e) {
+            alert("Error: " + e.message);
+        }
+    }
+        
+
+    // ============================================================
+    // P2P ADMIN OVERLAY (traders, reports, orders, rules)
+    // ============================================================
+    (function() {
+  /* ── BACKEND (same server and x-admin-key header as the admin panel) ── */
+  const SERVER = 'https://synergy-backend-1-eh93.onrender.com';
+  const ADMIN_KEY = sessionStorage.getItem('admin_key');
+  async function api(path, opts) {
+    const o = opts || {};
+    const res = await fetch(SERVER + '/api/admin/p2p' + path, {
+      method: o.method || 'GET', body: o.body,
+      headers: { 'Content-Type': 'application/json', 'x-admin-key': ADMIN_KEY }
+    });
+    let data;
+    try { data = await res.json(); } catch (e) { throw new Error('The server sent an invalid response.'); }
+    if (!res.ok || !data.success) throw new Error(data.message || ('Request failed (' + res.status + ')'));
+    return data;
+  }
+  const post = (path, body) => api(path, { method: 'POST', body: JSON.stringify(body || {}) });
+  const enc = encodeURIComponent;
+
+  const LOW_FLOAT = 5000; // VNK
+  const METHODS = ['Bank transfer', 'USDT', 'Mobile money', 'Card'];
+  const REASONS = ['Reported by users', 'Suspected fraud', 'Fake payment details', 'Other'];
+  const DEFAULT_RULES = { paymentWindowMin:15, releaseWindowMin:15, appealAfterMin:10, cancelLimitPerDay:3, feePct:0, minUsd:5, maxUsd:500, requirePin:true, autoSuspend:true, showSell:true };
+  const RULE_GROUPS = [
+    ['Timers', [
+      ['paymentWindowMin', 'Payment window', 'Time the buyer has to pay', 'min'],
+      ['releaseWindowMin', 'Release window', 'Time the seller has to release', 'min'],
+      ['appealAfterMin', 'Appeal opens after', 'Once the buyer marks paid', 'min']]],
+    ['Limits and fees', [
+      ['cancelLimitPerDay', 'Cancel limit', 'Blocks new orders for 24 hours', 'per day'],
+      ['feePct', 'Platform fee', 'Taken from each completed order', '%'],
+      ['minUsd', 'Minimum order', 'Default for every trader', '$'],
+      ['maxUsd', 'Maximum order', 'Default for every trader', '$']]]
+  ];
+  const RULE_TOGGLES = [
+    ['requirePin', 'Require PIN', 'For selling and releasing VNK'],
+    ['autoSuspend', 'Auto-suspend traders', 'After 3 pending reports'],
+    ['showSell', 'Show Sell tab to users', 'Turn off to run Buy only']
+  ];
+  const TITLES = { overview: 'P2P Admin', traders: 'Traders', reports: 'Reports', orders: 'Orders', rules: 'Rules' };
+
+  const state = { traders: [], orders: [], reports: [], rules: Object.assign({}, DEFAULT_RULES),
+                  tab: { traders: 'all', reports: 'pending', orders: 'all' }, search: '' };
+  let ruleDraft = Object.assign({}, DEFAULT_RULES);
+  let rulesDirty = false;
+
+  /* ── HELPERS ────────────────────────────────────────────────── */
+  const $ = id => document.getElementById(id);
+  const root = $('p2pOverlay');
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const num = (n, d) => Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 });
+  const usd = n => '$' + num(n, 2);
+  const tsDate = v => { if (v == null || v === '') return null; const d = new Date(v); return isNaN(d.getTime()) ? null : d; };
+  const when = v => { const d = tsDate(v); return d ? d.toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' }) : '—'; };
+  const clock = v => { const d = tsDate(v); return d ? d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }) : ''; };
+  const ago = v => {
+    const d = tsDate(v); if (!d) return '';
+    const s = (Date.now() - d.getTime()) / 1000;
+    if (s < 60) return 'just now';
+    if (s < 3600) return Math.floor(s / 60) + ' min ago';
+    if (s < 86400) return Math.floor(s / 3600) + 'h ago';
+    return Math.floor(s / 86400) + 'd ago';
+  };
+  const initial = n => esc(String(n || '?').charAt(0).toUpperCase());
+  const cap = s => String(s || '').replace(/^./, c => c.toUpperCase());
+  const empty = t => `<p class="text-xs text-white/30 text-center py-6">${t}</p>`;
+  const traderColor = s => s === 'active' ? '#34d399' : s === 'suspended' ? '#facc15' : '#f87171';
+  const ORDER_STATUS = {
+    awaiting_payment: ['Awaiting payment', '#facc15'], paid: ['Release pending', '#a78bfa'],
+    disputed: ['Disputed', '#f87171'], completed: ['Completed', '#34d399'], cancelled: ['Cancelled', 'rgba(255,255,255,0.4)']
+  };
+  const isOpenOrder = s => s === 'awaiting_payment' || s === 'paid' || s === 'disputed';
+  const showError = msg => { const b = $('err-banner'); if (!msg) { b.style.display = 'none'; return; } b.style.display = ''; b.textContent = msg; };
+
+  /* ── NAVIGATION ─────────────────────────────────────────────── */
+  const VIEWS = ['overview', 'traders', 'reports', 'orders', 'rules'];
+  function setDockActive(index) {
+    document.querySelectorAll('.dock-node').forEach(n => n.classList.remove('active'));
+    const node = document.querySelector('.dock-node[data-index="' + index + '"]');
+    if (node) node.classList.add('active');
+    const pulse = $('dock-pulse');
+    const positions = [10, 30, 50, 70, 90];
+    if (pulse) pulse.style.left = 'calc(' + positions[index] + '% - 2.5px)';
+  }
+  function showView(name, tab) {
+    VIEWS.forEach(v => { $('view-' + v).style.display = (v === name) ? '' : 'none'; });
+    $('page-title').textContent = TITLES[name];
+    setDockActive(VIEWS.indexOf(name));
+    if (tab && state.tab[name] !== undefined) { setTab(name, tab); }
+    root.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  function setTab(group, t) {
+    state.tab[group] = t;
+    document.querySelectorAll('#tabs-' + group + ' .dep-tab').forEach(el => el.classList.toggle('active', el.dataset.t === t));
+    renderAll();
+  }
+
+  /* ── SHEETS ─────────────────────────────────────────────────── */
+  function openSheet(n, html) {
+    $('a-sheet-' + n).innerHTML = '<div class="dep-handle"></div>' + html;
+    $('a-sheet-' + n).scrollTop = 0;
+    $('a-overlay-' + n).classList.add('active');
+    $('a-sheet-' + n).classList.add('active');
+  }
+  function closeSheet(n) {
+    $('a-overlay-' + n).classList.remove('active');
+    $('a-sheet-' + n).classList.remove('active');
+  }
+
+  /* ── LOAD DATA ──────────────────────────────────────────────── */
+  async function load() {
+    try {
+      const d = await api('/state');
+      state.traders = (d.traders || []).filter(t => t.status !== 'removed');
+      state.orders = d.orders || [];
+      state.reports = d.reports || [];
+      state.rules = Object.assign({}, DEFAULT_RULES, d.rules || {});
+      if (!rulesDirty) { ruleDraft = Object.assign({}, state.rules); renderRules(); }
+      showError('');
+      renderAll();
+    } catch (e) { showError('Could not load P2P data: ' + e.message); }
+  }
+
+  /* ── RENDER ─────────────────────────────────────────────────── */
+  function renderAll() { renderOverview(); renderTraders(); renderReports(); renderOrders(); }
+
+  function renderOverview() {
+    const T = state.traders, O = state.orders, R = state.reports;
+    $('ov-active').textContent = T.filter(t => t.status === 'active').length;
+    $('ov-suspended').textContent = T.filter(t => t.status === 'suspended').length;
+    $('ov-locked').textContent = T.filter(t => t.status === 'locked').length;
+    $('ov-open').textContent = O.filter(o => isOpenOrder(o.status)).length;
+    const disputes = O.filter(o => o.status === 'disputed');
+    $('ov-disputes').textContent = disputes.length;
+    $('ov-disputes-hero').textContent = disputes.length;
+    const pending = R.filter(r => r.status === 'pending');
+    $('ov-reports').textContent = pending.length;
+
+    const dayAgo = Date.now() - 86400000;
+    const done = O.filter(o => o.status === 'completed' && (tsDate(o.completedAt || o.createdAt) || new Date(0)).getTime() >= dayAgo);
+    $('ov-volume').textContent = usd(done.reduce((s, o) => s + (Number(o.amountUsd) || 0), 0));
+    $('ov-volume-sub').textContent = done.length + ' completed order' + (done.length === 1 ? '' : 's');
+
+    const items = [];
+    disputes.slice(0, 3).forEach(o => items.push({ act: 'openDispute', id: o.id, color: '#f87171',
+      icon: '<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/>',
+      title: 'Dispute ' + esc(o.code || o.id), sub: esc(o.trader) + ' · open ' + (ago(o.dispute && o.dispute.openedAt) || '') }));
+    pending.slice(0, 3).forEach(r => items.push({ act: 'openReport', id: r.id, color: '#facc15',
+      icon: '<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><path d="M4 22v-7"/>',
+      title: 'Report against ' + esc(r.trader), sub: esc(r.reason) + ' · ' + ago(r.createdAt) }));
+    T.filter(t => t.status === 'active' && Number(t.float || 0) < LOW_FLOAT).slice(0, 3).forEach(t => items.push({ act: 'openTrader', id: t.id, color: '#facc15',
+      icon: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/>',
+      title: 'Low float: ' + esc(t.id), sub: num(t.float) + ' VNK left to sell' }));
+    $('attention-list').innerHTML = items.length ? items.map(i => `
+      <div class="card p-3.5 flex items-center justify-between pressable" data-act="${i.act}" data-id="${esc(i.id)}">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-full flex items-center justify-center" style="background:${i.color}22">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="${i.color}" stroke-width="2">${i.icon}</svg>
+          </div>
+          <div><p class="text-sm font-medium">${i.title}</p><p class="text-[11px] text-white/40 mt-0.5">${i.sub}</p></div>
+        </div>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
+      </div>`).join('') : empty('Nothing needs your attention');
+  }
+
+  function renderTraders() {
+    const q = state.search.trim().toLowerCase();
+    $('trader-search').placeholder = 'Search ' + state.traders.length + ' trader' + (state.traders.length === 1 ? '' : 's');
+    let list = state.traders.filter(t => state.tab.traders === 'all' || t.status === state.tab.traders);
+    if (q) list = list.filter(t => t.id.toLowerCase().includes(q));
+    list.sort((a, b) => a.id.localeCompare(b.id));
+    $('trader-list').innerHTML = list.length ? list.map(t => {
+      const st = t.stats || {}; const low = t.status === 'active' && Number(t.float || 0) < LOW_FLOAT;
+      return `
+      <div class="card p-3.5 flex items-center justify-between pressable" data-act="openTrader" data-id="${esc(t.id)}">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-full flex items-center justify-center font-bold" style="background:rgba(167,139,250,0.15);color:#a78bfa">${initial(t.id)}</div>
+          <div>
+            <p class="text-sm font-medium">${esc(t.id)}</p>
+            <p class="text-[11px] text-white/40 mt-0.5">${num(st.completion)}% · ${num(st.orders)} orders</p>
+            <p class="text-[11px] mt-0.5" style="color:${low ? '#facc15' : 'rgba(255,255,255,0.3)'}">${num(t.float)} VNK${low ? ' · low' : ''}</p>
+          </div>
+        </div>
+        <p class="text-[11px] font-medium" style="color:${traderColor(t.status)}">${esc(cap(t.status))}</p>
+      </div>`;
+    }).join('') : empty('No traders found');
+  }
+
+  function renderReports() {
+    const list = state.reports.filter(r => r.status === state.tab.reports);
+    const byTrader = {};
+    state.reports.filter(r => r.status === 'pending').forEach(r => { byTrader[r.trader] = (byTrader[r.trader] || 0) + 1; });
+    const color = { pending: '#facc15', reviewing: '#a78bfa', resolved: '#34d399' };
+    $('report-list').innerHTML = list.length ? list.map(r => {
+      const many = r.status === 'pending' && byTrader[r.trader] > 1;
+      return `
+      <div class="card p-3.5 pressable" data-act="openReport" data-id="${esc(r.id)}" ${many ? 'style="border-color:rgba(248,113,113,0.4)"' : ''}>
+        <div class="flex items-center justify-between">
+          <p class="text-sm font-medium">${esc(r.trader)}</p>
+          <p class="text-[11px] font-medium" style="color:${many ? '#f87171' : (color[r.status] || '#fff')}">${many ? byTrader[r.trader] + ' reports' : esc(r.status)}</p>
+        </div>
+        <p class="text-[11px] text-white/50 mt-1">${esc(r.reason)}${r.orderCode ? ' · Order ' + esc(r.orderCode) : ''}</p>
+        <p class="text-[11px] text-white/30 mt-1">Reported by ${esc(r.reporter)} · ${ago(r.createdAt)}</p>
+      </div>`;
+    }).join('') : empty('No reports here');
+  }
+
+  function renderOrders() {
+    const t = state.tab.orders;
+    const list = state.orders.filter(o => t === 'all' ? true : t === 'active' ? isOpenOrder(o.status) : t === 'disputed' ? o.status === 'disputed' : o.status === 'completed');
+    $('order-list').innerHTML = list.length ? list.map(o => {
+      const meta = ORDER_STATUS[o.status] || [o.status || '—', '#fff'];
+      const isBuy = o.side === 'buy'; const disputed = o.status === 'disputed';
+      return `
+      <div class="card p-3.5 flex items-center justify-between ${disputed ? 'pressable' : ''}" ${disputed ? 'data-act="openDispute" data-id="' + esc(o.id) + '" style="border-color:rgba(248,113,113,0.4)"' : ''}>
+        <div>
+          <p class="text-sm font-medium"><span style="color:${isBuy ? '#a78bfa' : '#f472b6'}">${isBuy ? 'Buy' : 'Sell'}</span> · ${esc(o.user)} ↔ ${esc(o.trader)}</p>
+          <p class="text-[11px] text-white/40 mt-0.5">${usd(o.amountUsd)} · ${num(o.vnk)} VNK</p>
+          <p class="text-[11px] text-white/30 mt-0.5">${esc(o.code || o.id)} · ${ago(o.createdAt)}</p>
+        </div>
+        <p class="text-[11px] font-medium text-right whitespace-nowrap" style="color:${meta[1]}">${meta[0]}</p>
+      </div>`;
+    }).join('') : empty('No orders here');
+  }
+
+  function renderRules() {
+    const r = ruleDraft;
+    let html = '';
+    RULE_GROUPS.forEach((g, gi) => {
+      html += `<p class="a-group" ${gi === 0 ? 'style="margin-top:12px"' : ''}>${g[0]}</p>`;
+      html += g[1].map((f, i) => `
+        <div class="a-row ${i === 0 ? 'first' : ''}"><div><p class="text-sm font-medium text-white">${f[1]}</p><p class="text-[11px] text-white/40 mt-0.5">${f[2]}</p></div>
+          <div class="flex items-center gap-2"><input type="number" min="0" step="any" class="dep-input" style="width:78px;text-align:right;padding:9px 10px;" data-rule="${f[0]}" value="${esc(r[f[0]])}"><span class="text-[11px] text-white/40" style="min-width:34px">${f[3]}</span></div></div>`).join('');
+    });
+    html += '<p class="a-group">Safety</p>';
+    html += RULE_TOGGLES.map((f, i) => `
+      <div class="a-row ${i === 0 ? 'first' : ''}"><div><p class="text-sm font-medium text-white">${f[1]}</p><p class="text-[11px] text-white/40 mt-0.5">${f[2]}</p></div>
+        <div class="a-sw ${r[f[0]] ? 'on' : ''}" data-act="toggleRule" data-k="${f[0]}"></div></div>`).join('');
+    $('rules-body').innerHTML = html;
+  }
+
+  async function saveRules() {
+    const out = Object.assign({}, ruleDraft);
+    document.querySelectorAll('[data-rule]').forEach(i => { out[i.dataset.rule] = parseFloat(i.value); });
+    for (const g of RULE_GROUPS) for (const f of g[1]) { if (!(out[f[0]] >= 0)) { alert('Enter a valid number for: ' + f[1]); return; } }
+    if (out.minUsd > out.maxUsd) { alert('Minimum order cannot be above the maximum.'); return; }
+    try {
+      await post('/rules', out);
+      rulesDirty = false; alert('Rules saved.'); await load();
+    } catch (e) { alert('Could not save rules: ' + e.message); }
+  }
+
+  /* ── CREATE TRADER ──────────────────────────────────────────── */
+  let ct = { user: null, methods: ['Bank transfer'], sells: true, buys: true };
+  function openCreate() {
+    ct = { user: null, methods: ['Bank transfer'], sells: true, buys: true };
+    openSheet(1, `
+      <h2 class="text-base font-bold text-white">Create trader</h2>
+      <p class="text-xs text-gray-400 mt-1">Only verified Zynta users can become traders.</p>
+      <label class="dep-label">Username</label>
+      <div class="flex gap-2"><input id="ct-user" class="dep-input" placeholder="Type the username" autocomplete="off" autocapitalize="off"><button class="dep-copy" style="padding:0 14px;" data-act="checkUser">CHECK</button></div>
+      <div id="ct-user-status" class="dep-note"></div>
+      <div class="a-row first" style="margin-top:12px;"><div><p class="text-sm font-medium text-white">Sells VNK to users</p><p class="text-[11px] text-white/40 mt-0.5">Shows on the Buy tab</p></div><div class="a-sw on" data-act="ctToggle" data-k="sells"></div></div>
+      <div class="a-row"><div><p class="text-sm font-medium text-white">Buys VNK from users</p><p class="text-[11px] text-white/40 mt-0.5">Shows on the Sell tab</p></div><div class="a-sw on" data-act="ctToggle" data-k="buys"></div></div>
+      <div class="grid grid-cols-2 gap-3">
+        <div><label class="dep-label">Sell rate (VNK per $1)</label><input id="ct-sell" type="number" step="any" class="dep-input" placeholder="100.4"></div>
+        <div><label class="dep-label">Buy rate (VNK per $1)</label><input id="ct-buy" type="number" step="any" class="dep-input" placeholder="98.8"></div>
+        <div><label class="dep-label">Min order ($)</label><input id="ct-min" type="number" step="any" class="dep-input" value="${esc(state.rules.minUsd)}"></div>
+        <div><label class="dep-label">Max order ($)</label><input id="ct-max" type="number" step="any" class="dep-input" value="${esc(state.rules.maxUsd)}"></div>
+      </div>
+      <label class="dep-label">Payment methods</label>
+      <div class="a-chips" id="ct-methods">${METHODS.map(m => `<div class="a-chip ${ct.methods.includes(m) ? 'active' : ''}" data-act="ctMethod" data-m="${m}">${m}</div>`).join('')}</div>
+      <label class="dep-label">Receiving account (for bank transfer)</label>
+      <input id="ct-bank" class="dep-input" placeholder="Bank name">
+      <input id="ct-accname" class="dep-input" style="margin-top:8px;" placeholder="Account name">
+      <input id="ct-accno" class="dep-input" style="margin-top:8px;" placeholder="Account number">
+      <label class="dep-label">Opening VNK float</label>
+      <input id="ct-float" type="number" min="0" step="any" class="dep-input" placeholder="12500">
+      <label class="dep-label">Trader terms</label>
+      <textarea id="ct-terms" rows="3" maxlength="500" class="dep-input" placeholder="Pay from an account in your own name. Use the order number as the reference."></textarea>
+      <button id="ct-submit" data-act="submitCreate" class="pressable w-full font-bold py-3.5 rounded-xl text-xs uppercase tracking-wider" style="margin-top:18px; background:linear-gradient(90deg,var(--vonk-a),var(--vonk-b)); color:#020617;">Create trader</button>`);
+  }
+
+  async function checkUser() {
+    const name = $('ct-user').value.trim(); const box = $('ct-user-status');
+    if (!name) { box.innerHTML = ''; return; }
+    box.innerHTML = '<span style="color:rgba(255,255,255,0.5)">Checking...</span>';
+    try {
+      const d = await post('/users/check', { username: name });
+      if (!d.exists) { ct.user = null; box.innerHTML = '<span style="color:#f87171">User not found.</span>'; return; }
+      ct.user = { id: name, verified: !!d.verified, locked: !!d.locked };
+      box.innerHTML = !ct.user.verified ? '<span style="color:#facc15">This user is not verified yet.</span>'
+                    : ct.user.locked ? '<span style="color:#f87171">This account is locked.</span>'
+                    : '<span style="color:#34d399">Verified account · ready to become a trader</span>';
+    } catch (e) { ct.user = null; box.innerHTML = '<span style="color:#f87171">' + esc(e.message) + '</span>'; }
+  }
+
+  async function submitCreate() {
+    const g = id => $(id).value.trim();
+    if (!ct.user || g('ct-user') !== ct.user.id) { alert('Tap CHECK to confirm the username first.'); return; }
+    if (!ct.user.verified || ct.user.locked) { alert('This user cannot become a trader.'); return; }
+    if (!ct.sells && !ct.buys) { alert('Turn on at least one side (sell or buy).'); return; }
+    const sellRate = parseFloat(g('ct-sell')), buyRate = parseFloat(g('ct-buy'));
+    if (ct.sells && !(sellRate > 0)) { alert('Enter the sell rate.'); return; }
+    if (ct.buys && !(buyRate > 0)) { alert('Enter the buy rate.'); return; }
+    const minUsd = parseFloat(g('ct-min')), maxUsd = parseFloat(g('ct-max'));
+    if (!(minUsd > 0) || !(maxUsd >= minUsd)) { alert('Check the order limits.'); return; }
+    if (!ct.methods.length) { alert('Pick at least one payment method.'); return; }
+    if (ct.methods.includes('Bank transfer') && (!g('ct-bank') || !g('ct-accname') || !g('ct-accno'))) { alert('Fill in the receiving bank account.'); return; }
+    const flt = parseFloat(g('ct-float') || '0');
+    if (!(flt >= 0)) { alert('Enter a valid float.'); return; }
+    const btn = $('ct-submit'); btn.disabled = true;
+    try {
+      await post('/traders', {
+        username: ct.user.id, sellsVnk: ct.sells, buysVnk: ct.buys,
+        sellRate: ct.sells ? sellRate : null, buyRate: ct.buys ? buyRate : null, minUsd, maxUsd,
+        methods: ct.methods, bank: { bankName: g('ct-bank'), accountName: g('ct-accname'), accountNumber: g('ct-accno') },
+        float: flt, terms: g('ct-terms')
+      });
+      closeSheet(1); await load();
+    } catch (e) { alert('Could not create trader: ' + e.message); btn.disabled = false; }
+  }
+
+  /* ── TRADER DETAIL ──────────────────────────────────────────── */
+  let currentTrader = null;
+  async function openTrader(id) {
+    const t = state.traders.find(x => x.id === id); if (!t) return;
+    currentTrader = id;
+    const st = t.stats || {};
+    const isSusp = t.status === 'suspended', isLocked = t.status === 'locked';
+    openSheet(1, `
+      <div class="flex items-center justify-between">
+        <h2 class="text-base font-bold text-white">${esc(t.id)}</h2>
+        <span class="text-[11px] font-medium" style="color:${traderColor(t.status)}">${esc(cap(t.status))}</span>
+      </div>
+      <div class="grid grid-cols-3 gap-3 mt-4">
+        <div class="card p-3.5 text-center"><p class="text-base font-bold">${num(st.orders)}</p><p class="text-[11px] text-white/50">Orders</p></div>
+        <div class="card p-3.5 text-center"><p class="text-base font-bold">${num(st.completion)}%</p><p class="text-[11px] text-white/50">Completion</p></div>
+        <div class="card p-3.5 text-center"><p class="text-base font-bold">${num(st.avgReleaseMin)} min</p><p class="text-[11px] text-white/50">Avg release</p></div>
+      </div>
+      <div class="card p-4 mt-3">
+        <p class="text-[11px] text-white/50">VNK float</p>
+        <p class="text-2xl font-bold mt-1">${num(t.float)} <span class="text-sm text-white/40 font-medium">VNK</span></p>
+        <p class="text-[11px] text-white/40 mt-1">${num(t.lockedFloat)} VNK locked in open orders</p>
+        <label class="dep-label">Set float (VNK)</label>
+        <input id="td-float" type="number" min="0" step="any" class="dep-input" value="${esc(t.float || 0)}">
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div><label class="dep-label">Sell rate</label><input id="td-sell" type="number" step="any" class="dep-input" value="${esc(t.sellRate == null ? '' : t.sellRate)}" ${t.sellsVnk ? '' : 'disabled'}></div>
+        <div><label class="dep-label">Buy rate</label><input id="td-buy" type="number" step="any" class="dep-input" value="${esc(t.buyRate == null ? '' : t.buyRate)}" ${t.buysVnk ? '' : 'disabled'}></div>
+        <div><label class="dep-label">Min order ($)</label><input id="td-min" type="number" step="any" class="dep-input" value="${esc(t.minUsd)}"></div>
+        <div><label class="dep-label">Max order ($)</label><input id="td-max" type="number" step="any" class="dep-input" value="${esc(t.maxUsd)}"></div>
+      </div>
+      <div class="mt-3">
+        <div class="a-row first"><span class="k">Methods</span><span class="v">${esc((t.methods || []).join(', ') || '—')}</span></div>
+        <div class="a-row"><span class="k">Reports</span><span class="v" style="color:#facc15">${state.reports.filter(r => r.trader === id && r.status === 'pending').length} pending</span></div>
+      </div>
+      <button data-act="saveTrader" class="pressable w-full font-bold py-3.5 rounded-xl text-xs uppercase tracking-wider" style="margin-top:12px; background:linear-gradient(90deg,var(--vonk-a),var(--vonk-b)); color:#020617;">Save changes</button>
+      <p class="text-[11px] text-white/50 mt-5">Recent admin actions</p>
+      <div id="td-audit" class="text-[11px] text-white/60 mt-1">Loading...</div>
+      <div class="grid grid-cols-3 gap-2 mt-5">
+        <button class="a-btn warn" style="padding:13px 4px;" data-act="confirm" data-k="${isSusp ? 'reactivate' : 'suspend'}" data-id="${esc(id)}" ${isLocked ? 'disabled' : ''}>${isSusp ? 'Reactivate' : 'Suspend'}</button>
+        <button class="a-btn danger" style="padding:13px 4px;" data-act="confirm" data-k="${isLocked ? 'unlock' : 'lock'}" data-id="${esc(id)}">${isLocked ? 'Unlock' : 'Lock'}</button>
+        <button class="a-btn" style="padding:13px 4px;" data-act="confirm" data-k="remove" data-id="${esc(id)}">Remove</button>
+      </div>`);
+    try {
+      const d = await api('/traders/' + enc(id) + '/audit');
+      const rows = d.actions || [];
+      if ($('td-audit') && currentTrader === id) $('td-audit').innerHTML = rows.length ? rows.map(r => esc(String(r.action).replace(/_/g, ' ')) + ' · ' + esc(r.admin) + ' · ' + when(r.ts)).join('<br>') : 'No actions yet';
+    } catch (e) { if ($('td-audit')) $('td-audit').textContent = 'Could not load actions'; }
+  }
+
+  async function saveTrader() {
+    const t = state.traders.find(x => x.id === currentTrader); if (!t) return;
+    const flt = parseFloat($('td-float').value), minUsd = parseFloat($('td-min').value), maxUsd = parseFloat($('td-max').value);
+    if (!(flt >= Number(t.lockedFloat || 0))) { alert('Float cannot be below the VNK locked in open orders (' + num(t.lockedFloat) + ').'); return; }
+    if (!(minUsd > 0) || !(maxUsd >= minUsd)) { alert('Check the order limits.'); return; }
+    const body = { float: flt, minUsd, maxUsd };
+    if (t.sellsVnk) { const v = parseFloat($('td-sell').value); if (!(v > 0)) { alert('Enter a valid sell rate.'); return; } body.sellRate = v; }
+    if (t.buysVnk) { const v = parseFloat($('td-buy').value); if (!(v > 0)) { alert('Enter a valid buy rate.'); return; } body.buyRate = v; }
+    try { await post('/traders/' + enc(t.id) + '/update', body); closeSheet(1); await load(); }
+    catch (e) { alert('Could not save: ' + e.message); }
+  }
+
+  /* ── CONFIRM SHEET (suspend / lock / remove / reactivate / unlock / dispute decisions) ── */
+  let cf = null;
+  const CONFIRMS = {
+    suspend:    { title: 'Suspend trading', tone: 'warn', btn: 'Suspend', reasons: true, type: false, desc: 'The trader disappears from the Buy and Sell lists. Open orders can still be finished.' },
+    reactivate: { title: 'Reactivate trader', tone: 'grad', btn: 'Reactivate', reasons: false, type: false, desc: 'The trader will show on the Buy and Sell lists again.' },
+    lock:       { title: 'Lock account', tone: 'danger', btn: 'Lock account', reasons: true, type: true, desc: 'This locks the whole Zynta account: login, wallet and all P2P activity. Open orders are frozen and their VNK stays locked until you resolve them.' },
+    unlock:     { title: 'Unlock account', tone: 'grad', btn: 'Unlock account', reasons: false, type: false, desc: 'The user can log in again and the trader becomes active.' },
+    remove:     { title: 'Remove trader', tone: 'danger', btn: 'Remove trader', reasons: true, type: true, desc: 'Removes this user from the traders list. Their order history is kept.' }
+  };
+  function openConfirm(kind, id, extra) {
+    const base = CONFIRMS[kind] || (extra && extra.cfg);
+    if (!base) return;
+    cf = { kind, id, extra: extra || {}, cfg: base, reason: '' };
+    openSheet(2, `
+      <h2 class="text-base font-bold" style="color:${base.tone === 'danger' ? '#f87171' : '#fff'}">${esc(base.title)}</h2>
+      <div class="dep-note" style="font-size:12px;color:rgba(255,255,255,0.6);margin-top:8px;">${esc(base.desc)}</div>
+      ${base.reasons ? `<label class="dep-label">Reason</label><div class="a-chips">${REASONS.map(r => `<div class="a-chip" data-act="cfReason" data-r="${esc(r)}">${esc(r)}</div>`).join('')}</div>` : ''}
+      <label class="dep-label">Note for the audit log</label>
+      <textarea id="cf-note" rows="2" maxlength="300" class="dep-input" placeholder="What happened?"></textarea>
+      ${base.type ? `<label class="dep-label">Type <b style="color:#fff">${esc(id)}</b> to confirm</label><input id="cf-type" class="dep-input" autocomplete="off" autocapitalize="off">` : ''}
+      <p class="dep-note">This action is recorded with the time.</p>
+      <div class="grid grid-cols-2 gap-3" style="margin-top:14px;">
+        <button class="a-btn" data-act="closeSheet" data-n="2">Cancel</button>
+        <button id="cf-go" class="a-btn ${base.tone === 'danger' ? 'danger' : base.tone === 'warn' ? 'warn' : 'grad'}" data-act="runConfirm">${esc(base.btn)}</button>
+      </div>`);
+  }
+
+  async function runConfirm() {
+    if (!cf) return;
+    const note = ($('cf-note').value || '').trim();
+    if (cf.cfg.reasons && !cf.reason) { alert('Pick a reason.'); return; }
+    if (cf.cfg.type && ($('cf-type').value || '').trim() !== cf.id) { alert('Type the exact username to confirm.'); return; }
+    const btn = $('cf-go'); btn.disabled = true;
+    try {
+      if (cf.kind === 'release' || cf.kind === 'return') { await post('/orders/' + enc(cf.id) + '/resolve', { decision: cf.kind, note }); }
+      else { await post('/traders/' + enc(cf.id) + '/status', { action: cf.kind, reason: cf.reason, note }); }
+      closeSheet(2); closeSheet(1); await load();
+    } catch (e) { alert('Could not complete: ' + e.message); btn.disabled = false; }
+  }
+
+  /* ── REPORTS ────────────────────────────────────────────────── */
+  function openReport(id) {
+    const r = state.reports.find(x => x.id === id); if (!r) return;
+    const same = state.reports.filter(x => x.trader === r.trader && x.status === 'pending').length;
+    openSheet(1, `
+      <div class="flex items-center justify-between"><h2 class="text-base font-bold text-white">Report on ${esc(r.trader)}</h2><span class="text-[11px] font-medium" style="color:#facc15">${esc(r.status)}</span></div>
+      <div class="card p-4 mt-4">
+        <div class="a-row first"><span class="k">Reason</span><span class="v">${esc(r.reason)}</span></div>
+        <div class="a-row"><span class="k">Order</span><span class="v">${esc(r.orderCode || r.orderId || '—')}</span></div>
+        <div class="a-row"><span class="k">Reported by</span><span class="v">${esc(r.reporter)}</span></div>
+        <div class="a-row"><span class="k">Time</span><span class="v">${when(r.createdAt)}</span></div>
+        <div class="a-row"><span class="k">Pending on this trader</span><span class="v" style="color:${same > 1 ? '#f87171' : '#fff'}">${same}</span></div>
+      </div>
+      ${r.details ? `<p class="text-[11px] text-white/50 mt-4">Details</p><div class="dep-box" style="margin-top:6px;">${esc(r.details)}</div>` : ''}
+      <div class="grid grid-cols-2 gap-3" style="margin-top:16px;">
+        ${r.status === 'pending' ? `<button class="a-btn" data-act="reportStatus" data-id="${esc(id)}" data-s="reviewing">Mark reviewing</button>` : ''}
+        ${r.status !== 'resolved' ? `<button class="a-btn grad" data-act="reportStatus" data-id="${esc(id)}" data-s="resolved">Resolve</button>` : ''}
+        <button class="a-btn" data-act="openTrader" data-id="${esc(r.trader)}">Open trader</button>
+        <button class="a-btn warn" data-act="confirm" data-k="suspend" data-id="${esc(r.trader)}">Suspend trader</button>
+      </div>`);
+  }
+  async function setReportStatus(id, s) {
+    try { await post('/reports/' + enc(id) + '/status', { status: s }); closeSheet(1); await load(); }
+    catch (e) { alert('Could not update the report: ' + e.message); }
+  }
+
+  /* ── DISPUTES ───────────────────────────────────────────────── */
+  function evidenceHtml(arr) {
+    const urls = (arr || []).filter(u => typeof u === 'string' && /^https:\/\//i.test(u));
+    return urls.length ? urls.map(u => `<a href="${esc(u)}" target="_blank" rel="noopener"><img class="a-thumb" src="${esc(u)}" alt="Evidence"></a>`).join('') : '<span class="text-[11px] text-white/40">None yet</span>';
+  }
+  async function openDispute(id) {
+    const o = state.orders.find(x => x.id === id); if (!o) return;
+    const isBuy = o.side === 'buy'; const dsp = o.dispute || {};
+    const relWin = Number(state.rules.releaseWindowMin) || 15;
+    const paid = tsDate(o.paidAt); const winEnd = paid ? new Date(paid.getTime() + relWin * 60000) : null;
+    const tl = [
+      [o.createdAt, 'Order placed', '#a78bfa'],
+      [o.paidAt, isBuy ? 'Buyer marked paid' : 'Trader marked paid', '#a78bfa'],
+      winEnd && winEnd < new Date() ? [winEnd.getTime(), 'Release window ended', '#f87171'] : null,
+      [dsp.openedAt, 'Dispute opened' + (dsp.openedBy ? ' by ' + dsp.openedBy : ''), '#f87171']
+    ].filter(x => x && tsDate(x[0]));
+    openSheet(1, `
+      <div class="flex items-center justify-between"><h2 class="text-base font-bold text-white">${esc(o.code || o.id)}</h2><span class="text-[11px] font-medium" style="color:#f87171">Dispute open</span></div>
+      <div class="card p-4 mt-4">
+        <div class="a-row first"><span class="k">${isBuy ? 'Buyer' : 'Seller'}</span><span class="v">${esc(o.user)}</span></div>
+        <div class="a-row"><span class="k">Trader</span><span class="v">${esc(o.trader)}</span></div>
+        <div class="a-row"><span class="k">Order</span><span class="v">${usd(o.amountUsd)} · ${num(o.vnk)} VNK</span></div>
+        ${dsp.reason ? `<div class="a-row"><span class="k">Reason</span><span class="v">${esc(dsp.reason)}</span></div>` : ''}
+      </div>
+      ${dsp.description ? `<div class="dep-box" style="margin-top:10px;">${esc(dsp.description)}</div>` : ''}
+      <p class="text-[11px] text-white/50 mt-4">Timeline</p>
+      <div class="mt-1 space-y-1.5">${tl.map(x => `<div class="flex items-center gap-2 text-xs"><span style="width:8px;height:8px;border-radius:50%;background:${x[2]};flex-shrink:0"></span><span>${esc(x[1])}</span><span class="text-white/40">${clock(x[0])}</span></div>`).join('')}</div>
+      <div class="grid grid-cols-2 gap-3 mt-4">
+        <div class="card p-3.5"><p class="text-[11px] text-white/50 mb-2">${isBuy ? 'Buyer' : 'Seller'} evidence</p><div class="flex gap-2 flex-wrap">${evidenceHtml(dsp.evidence)}</div></div>
+        <div class="card p-3.5"><p class="text-[11px] text-white/50 mb-2">Trader evidence</p><div class="flex gap-2 flex-wrap">${evidenceHtml(dsp.traderEvidence)}</div></div>
+      </div>
+      <div class="card p-3.5 mt-3"><p class="text-sm font-medium">Order chat</p><div id="dsp-chat" class="text-[11px] text-white/50 mt-1">Loading...</div></div>
+      <button class="a-btn grad" style="margin-top:16px;" data-act="decide" data-k="release" data-id="${esc(id)}">${isBuy ? 'Release VNK to buyer' : 'Release VNK to trader'}</button>
+      <div class="grid grid-cols-2 gap-3" style="margin-top:10px;">
+        <button class="a-btn" data-act="decide" data-k="return" data-id="${esc(id)}">${isBuy ? 'Return to trader' : 'Return to seller'}</button>
+        <button class="a-btn danger" data-act="confirm" data-k="lock" data-id="${esc(o.trader)}">Lock trader</button>
+      </div>
+      <p class="dep-note" style="text-align:center;">Your decision is final and recorded in the audit log.</p>`);
+    try {
+      const d = await api('/orders/' + enc(id) + '/messages');
+      const msgs = d.messages || [];
+      if ($('dsp-chat')) $('dsp-chat').innerHTML = msgs.length ? msgs.map(m => '<b class="text-white/70">' + esc(m.from) + ':</b> ' + esc(m.text)).join('<br>') : 'No messages';
+    } catch (e) { if ($('dsp-chat')) $('dsp-chat').textContent = 'Could not load chat'; }
+  }
+
+  function decide(kind, id) {
+    const o = state.orders.find(x => x.id === id); if (!o) return;
+    const isBuy = o.side === 'buy';
+    const label = kind === 'release' ? (isBuy ? 'Release VNK to buyer' : 'Release VNK to trader') : (isBuy ? 'Return VNK to trader' : 'Return VNK to seller');
+    openConfirm(kind, o.id, { cfg: { title: label, tone: 'grad', btn: label, reasons: false, type: false,
+      desc: num(o.vnk) + ' VNK from order ' + (o.code || o.id) + ' will move now. This cannot be undone.' } });
+  }
+
+  /* ── EVENTS ─────────────────────────────────────────────────── */
+  root.addEventListener('click', function(e) {
+    const t = e.target.closest('[data-act]'); if (!t) return;
+    const d = t.dataset;
+    switch (d.act) {
+      case 'dock': showView(d.v); break;
+      case 'goView': showView(d.v, d.tab); break;
+      case 'tab': setTab(d.g, d.t); break;
+      case 'closeSheet': closeSheet(Number(d.n)); break;
+      case 'createTrader': openCreate(); break;
+      case 'checkUser': checkUser(); break;
+      case 'ctToggle': ct[d.k] = !ct[d.k]; t.classList.toggle('on', ct[d.k]); break;
+      case 'ctMethod': { const i = ct.methods.indexOf(d.m); if (i >= 0) ct.methods.splice(i, 1); else ct.methods.push(d.m); t.classList.toggle('active', i < 0); break; }
+      case 'submitCreate': submitCreate(); break;
+      case 'openTrader': openTrader(d.id); break;
+      case 'saveTrader': saveTrader(); break;
+      case 'confirm': openConfirm(d.k, d.id); break;
+      case 'cfReason': cf.reason = d.r; document.querySelectorAll('#a-sheet-2 .a-chip').forEach(c => c.classList.toggle('active', c === t)); break;
+      case 'runConfirm': runConfirm(); break;
+      case 'openReport': openReport(d.id); break;
+      case 'reportStatus': setReportStatus(d.id, d.s); break;
+      case 'openDispute': openDispute(d.id); break;
+      case 'decide': decide(d.k, d.id); break;
+      case 'toggleRule': rulesDirty = true; ruleDraft[d.k] = !ruleDraft[d.k]; t.classList.toggle('on', !!ruleDraft[d.k]); break;
+      case 'saveRules': saveRules(); break;
+    }
+  });
+  root.addEventListener('input', function(e) { if (e.target && e.target.dataset && e.target.dataset.rule) { rulesDirty = true; } });
+  $('trader-search').addEventListener('input', e => { state.search = e.target.value; renderTraders(); });
+
+  let started = false;
+  window.openP2POverlay = function() {
+    root.classList.add('active');
+    document.getElementById('mainSidebar').classList.remove('show');
+    document.getElementById('sidebarOverlay').classList.remove('active');
+    if (!started) { started = true; setDockActive(0); renderRules(); renderAll(); }
+    load();
+  };
+  window.closeP2POverlay = function() { root.classList.remove('active'); };
+  setInterval(function() {
+    if (root.classList.contains('active') && !document.hidden && !$('a-sheet-1').classList.contains('active')) load();
+  }, 20000);
+    })();
+    </script>
+</body>
+    </html>
