@@ -1806,8 +1806,14 @@ const closeViewerFromButton = () => {
             d.querySelector('#nxFwdList').addEventListener('click', e => {
                 const r = e.target.closest('.nxf-row'); if (!r) return;
                 const k = r.dataset.k;
-                if (nxFwdPick.has(k)) nxFwdPick.delete(k); else { const it = nxFwdItems.find(x => x.key === k); if (it) nxFwdPick.set(k, it); }
-                nxFwdRender();
+                                if (nxFwdPick.has(k)) nxFwdPick.delete(k); else { const it = nxFwdItems.find(x => x.key === k); if (it) nxFwdPick.set(k, it); }
+                const on = nxFwdPick.has(k);
+                r.classList.toggle('on', on);
+                const ck = r.querySelector('.nxf-ck');
+                if (ck) { ck.classList.toggle('on', on); ck.innerHTML = on ? nxIc('check', 13, 3) : ''; }
+                const sb = document.getElementById('nxFwdSend');
+                sb.style.display = nxFwdPick.size ? 'flex' : 'none';
+                sb.textContent = nxFwdBusy ? 'Sending…' : 'Send to ' + nxFwdPick.size + (nxFwdPick.size > 1 ? ' chats' : ' chat');
             });
         }
         // same behaviour as toggleSearchBar() in chats.html
@@ -1848,7 +1854,7 @@ const closeViewerFromButton = () => {
                 list.innerHTML = items.map(x => {
                     const on = nxFwdPick.has(x.key);
                     const av = x.avatar ? `<img src="${escapeHtml(x.avatar)}" alt="">` : escapeHtml(x.name.slice(0, 2).toUpperCase());
-                    return `<div class="nxf-row" data-k="${escapeHtml(x.key)}"><div class="nxf-av">${av}</div><div class="nxf-tx"><div class="nxf-nm">${escapeHtml(x.name)}</div><div class="nxf-sb">${escapeHtml(x.sub)}</div></div><div class="nxf-ck ${on ? 'on' : ''}">${on ? nxIc('check', 13, 3) : ''}</div></div>`;
+                    return `<div class="nxf-row ${on ? 'on' : ''}" data-k="${escapeHtml(x.key)}"><div class="nxf-av">${av}</div><div class="nxf-tx"><div class="nxf-nm">${escapeHtml(x.name)}</div><div class="nxf-sb">${escapeHtml(x.sub)}</div></div><div class="nxf-ck ${on ? 'on' : ''}">${on ? nxIc('check', 13, 3) : ''}</div></div>`;
                 }).join('');
             }
             const s = document.getElementById('nxFwdSend');
