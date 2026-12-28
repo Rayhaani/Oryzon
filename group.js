@@ -1618,13 +1618,17 @@ const closeViewerFromButton = () => {
             if (over > 0 && flow) { flow.scrollTop += over; r = cardEl.getBoundingClientRect(); }
             const edge = isOut ? r.right : r.left;
             const lf = el => Math.max(8, Math.min(isOut ? edge - el.offsetWidth : edge, W - 8 - el.offsetWidth));
-            let rbTop = r.top - 8 - rb.offsetHeight;
-            if (rbTop < hdrB + 4) rbTop = hdrB + 4;
+                        let rbTop = r.top - 8 - rb.offsetHeight;
             let mnTop = r.bottom + extra + 8;
-            if (mnTop + mn.offsetHeight > H - 8) mnTop = Math.max(rbTop + rb.offsetHeight + 8, H - 8 - mn.offsetHeight);
+            if (mnTop + mn.offsetHeight > H - 8) {
+                // no room below: menu goes ABOVE the message, reactions above the menu
+                const above = r.top - 8 - mn.offsetHeight;
+                if (above - 8 - rb.offsetHeight >= hdrB + 4) { mnTop = above; rbTop = above - 8 - rb.offsetHeight; }
+                else { mnTop = H - 8 - mn.offsetHeight; if (mnTop < rbTop + rb.offsetHeight + 8) rbTop = Math.max(hdrB + 4, mnTop - 8 - rb.offsetHeight); }
+            }
+            if (rbTop < hdrB + 4) rbTop = hdrB + 4;
             place(rb, lf(rb), rbTop);
             place(mn, lf(mn), mnTop);
-        }
         function openMsgTray(id) {
             const m = chatMessages.find(x => x.id === id);
             if (!m || nxSelMode) return;
@@ -1840,6 +1844,19 @@ const closeViewerFromButton = () => {
             if (Date.now() < nxSelIgnoreClickUntil) return;
             nxSelToggle(row.dataset.id);
         }, true);
+                // press/hold on the empty space beside a bubble belongs to the row at that height
+        function nxRowAtY(e) {
+            const tg = e.target;
+            if (!tg || tg.id !== 'chat-flow') return null;
+            const t = (e.touches && e.touches[0]) || (e.changedTouches && e.changedTouches[0]) || e;
+            const rows = tg.querySelectorAll('.msg-row');
+            for (let i = 0; i < rows.length; i++) { const b = rows[i].getBoundingClientRect(); if (t.clientY >= b.top - 3.5 && t.clientY <= b.bottom + 3.5) return rows[i]; }
+            return null;
+        }
+        ['touchstart', 'mousedown'].forEach(n => document.addEventListener(n, e => { const r = nxRowAtY(e); if (r) pressStart(r.dataset.id, e); }, { passive: true }));
+        document.addEventListener('touchmove', pressMove, { passive: true });
+        document.addEventListener('touchend', e => { if (pressId !== null && e.target && e.target.id === 'chat-flow') pressEnd(e); }, { passive: false });
+        document.addEventListener('mouseup', e => { if (pressId !== null && e.target && e.target.id === 'chat-flow') pressEnd(e); });
 
         // ---- forward picker (groups you are in); same look as the chats page ----
         let nxFwdIds = [], nxFwdItems = [], nxFwdPick = new Map(), nxFwdTab = 'all', nxFwdBusy = false, nxFwdLoading = false;
