@@ -283,10 +283,9 @@ async function notifRespond(notifId, requestId, fromUsername, accept) {
             existing.forEach(d => { if (d.data().users.includes(fromUsername)) already = true; });
 
             if (!already) {
-                await db.collection('friends').add({
-                    users: [myUsername, fromUsername],
-                    createdAt: firebase.firestore.FieldValue.serverTimestamp()
-                });
+              await db.collection('friends').add({
+    users: [myUsername, fromUsername], proofId: requestId,
+});  
                 await db.collection('users').doc(myUsername).update({
                     friendCount: firebase.firestore.FieldValue.increment(1)
                 });
@@ -444,7 +443,7 @@ async function hydrateFollowBackRow(username, followingSet) {
 }
 
 async function performFollowBack(targetUsername) {
-    await db.collection('follows').add({
+    const myFollow = await db.collection('follows').add({
         follower: myUsername, following: targetUsername,
         timestamp: firebase.firestore.FieldValue.serverTimestamp()
     });
@@ -462,10 +461,11 @@ async function performFollowBack(targetUsername) {
     existingFriend.forEach(d => { if (d.data().users.includes(targetUsername)) already = true; });
 
     if (!already) {
-        await db.collection('friends').add({
-            users: [myUsername, targetUsername],
-            createdAt: firebase.firestore.FieldValue.serverTimestamp()
-        });
+        const theirSnap = await db.collection('follows').where('follower', '==', targetUsername).get();
+const theirFollow = theirSnap.docs.find(d => d.data().following === myUsername);
+await db.collection('friends').add({
+    users: [myUsername, targetUsername], proofId: theirFollow.id, myProofId: myFollow.id,
+});
         await db.collection('users').doc(targetUsername).update({
             friendCount: firebase.firestore.FieldValue.increment(1)
         });
