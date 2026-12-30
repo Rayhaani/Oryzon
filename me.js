@@ -1260,8 +1260,7 @@ async function respondToRequest(requestId, fromUsername, accept) {
         if (accept) {
             // Ƙirƙiri friendship
             await db.collection('friends').add({
-                users: [myUsername, fromUsername],
-                createdAt: firebase.firestore.FieldValue.serverTimestamp()
+            users:[myUsername, fromUsername], proofId: requestId,
             });
             meGrantFriend(myUsername, fromUsername, true);
 
@@ -1490,7 +1489,7 @@ async function toggleFollow(confirmed) {
 
         } else {
             // === FOLLOW ===
-            await db.collection('follows').add({
+            const myFollow = await db.collection('follows').add({
                 follower: myUsername,
                 following: profileUser,
                 timestamp: firebase.firestore.FieldValue.serverTimestamp()
@@ -1528,10 +1527,10 @@ async function toggleFollow(confirmed) {
                 // misali daga tsohon friend-request), don Friends tab a chats.html ya gan su
                 const existingFriendDoc = await friendsDocExists(myUsername, profileUser);
                 if (!existingFriendDoc) {
-                    await db.collection('friends').add({
-                        users: [myUsername, profileUser],
-                        createdAt: firebase.firestore.FieldValue.serverTimestamp()
-                    });
+                   const theirFollow = theirFollowsSnap.docs.find(d => d.data().following === myUsername);
+                 await db.collection('friends').add({
+                 users: [myUsername, profileUser], proofId: theirFollow.id, myProofId: myFollow.id,
+                 }); 
                 }
                 meGrantFriend(myUsername, profileUser, true);
 
