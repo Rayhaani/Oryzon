@@ -2766,6 +2766,7 @@ function mainScreen() {
             row({ act: 'muted', icon: 'ban', label: 'Blocked & muted', value: mc ? String(mc) : '' }) + '</div>' +
         '<div class="nxs-gl">Preferences</div><div class="nxs-g">' +
             row({ act: 'content', icon: 'sliders', label: 'Content preferences' }) +
+            row({ act: 'saver', icon: 'saver', label: 'Data saver', sub: 'Smaller photos to use less data', sw: true, on: saverOn() }) +
             row({ act: 'soon', icon: 'bell', label: 'Notifications' }) +
             row({ act: 'soon', icon: 'wallet', label: 'Earnings & payouts' }) + '</div>' +
         '<div class="nxs-empty" id="nxsNone" style="display:none">No settings found</div></div></div>';
