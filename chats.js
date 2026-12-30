@@ -3804,7 +3804,7 @@ if (window.NexusRouter && typeof window.NexusRouter.navigateTo === 'function') {
             btnEl.disabled = true;
             btnEl.textContent = '...';
             try {
-                await db.collection('follows').add({
+                const myFollow = await db.collection('follows').add({
                     follower: myId, following: otherUser,
                     timestamp: firebase.firestore.FieldValue.serverTimestamp()
                 });
@@ -3817,7 +3817,8 @@ if (window.NexusRouter && typeof window.NexusRouter.navigateTo === 'function') {
                 if (isMutual) {
                     await db.collection('users').doc(otherUser).update({ friendCount: firebase.firestore.FieldValue.increment(1) }).catch(() => {});
                     await db.collection('users').doc(myId).update({ friendCount: firebase.firestore.FieldValue.increment(1) }).catch(() => {});
-                    await db.collection('friends').add({ users: [myId, otherUser], createdAt: firebase.firestore.FieldValue.serverTimestamp() });
+                    const theirFollow = theirFollowsSnap.docs.find(d => d.data().following === myId);
+                    await db.collection('friends').add({ users: [myId, otherUser], proofId: theirFollow.id, myProofId: myFollow.id });
                     nxGrant(otherUser, true);
                     await db.collection('notifications').add({
                         to: otherUser, from: myId, type: 'new_friend',
