@@ -109,7 +109,7 @@
             'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js',
             'call.js',
             'video-call.js',
-            'chat-interior.js'
+             'chat-interior.js?v=3'
         ],
         // group.html yana bukatar firebase compat SDKs + post-card-template.js
         // su gama loda KAFIN group.js ya fara gudana (yana amfani da su nan
@@ -274,7 +274,7 @@
     'chat-interior.html': [
         'https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Orbitron:wght@700&family=Montserrat:wght@600&display=swap',
         'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css',
-        'chat-interior.css'
+        'chat-interior.css?v=2'
     ],
     'group.html': [
         'https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Orbitron:wght@600;800&display=swap',
